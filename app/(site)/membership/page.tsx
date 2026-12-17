@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Shield, Heart, Users, BookOpen, Check, ShieldCheck, ArrowRight, HandHeart, Award, CheckCircle2, Scroll, Copy, CheckCheck, QrCode } from "lucide-react";
+import { Shield, Heart, Users, BookOpen, Check, ShieldCheck, ArrowRight, HandHeart, Award, CheckCircle2, Scroll, Copy, CheckCheck, QrCode, Download } from "lucide-react";
+import PrintableMembershipForm from "@/components/PrintableMembershipForm";
 import { useApp } from "@/context/AppContext";
 import MemberCarousel from "@/components/MemberCarousel";
 import { MEMBERSHIP_PLANS, findPlan, formatINR } from "@/lib/donation-config";
@@ -30,21 +31,31 @@ export default function MembershipPage() {
   const [planId, setPlanId] = useState<string>(MEMBERSHIP_PLANS[0].id);
   const [formData, setFormData] = useState({
     fullName: "",
-    guardianName: "",
-    gender: "",
-    caste: "",
-    gotra: "",
+    spouseName: "",
     email: "",
     phone: "",
+    telephone: "",
     dob: "",
-    state: "Haryana",
+    marriageDate: "",
+    state: "Delhi",
     district: "",
     address: "",
-    wardNumber: "",
     pincode: "",
-    occupation: "",
-    occupationDetails: "",
+    orgName: "",
+    orgDesignation: "",
+    businessAddress: "",
+    businessCity: "",
+    businessState: "",
+    businessPincode: "",
+    businessMobile: "",
+    businessNature: "",
+    referenceName: "",
+    referenceMobile: "",
+    bankName: "",
+    bankBranch: "",
+    paymentDate: "",
     photoName: "",
+    photoPreview: "",
   });
   const [copiedUpi, setCopiedUpi] = useState(false);
 
@@ -267,18 +278,29 @@ export default function MembershipPage() {
           utr: utr.trim(),
           donationId: paymentIntent?.donationId,
           fullName: sanitizeName(formData.fullName),
+          spouseName: formData.spouseName,
           email: sanitizeEmail(formData.email),
           phone: sanitizeMobile(formData.phone),
-          guardianName: formData.guardianName,
-          gender: formData.gender,
-          gotra: formData.gotra,
+          telephone: formData.telephone,
           dob: formData.dob,
+          marriageDate: formData.marriageDate,
           state: formData.state,
           district: formData.district,
           address: formData.address,
           pincode: formData.pincode,
-          occupation: formData.occupation,
-          occupationDetails: formData.occupationDetails,
+          orgName: formData.orgName,
+          orgDesignation: formData.orgDesignation,
+          businessAddress: formData.businessAddress,
+          businessCity: formData.businessCity,
+          businessState: formData.businessState,
+          businessPincode: formData.businessPincode,
+          businessMobile: formData.businessMobile,
+          businessNature: formData.businessNature,
+          referenceName: formData.referenceName,
+          referenceMobile: formData.referenceMobile,
+          bankName: formData.bankName,
+          bankBranch: formData.bankBranch,
+          paymentDate: formData.paymentDate,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -618,7 +640,7 @@ export default function MembershipPage() {
       <section id="membership-form" className="section-py bg-[#FBF2E7]/60 border-t border-[#E7D8C8]">
         <div className="page-container max-w-4xl space-y-8">
           <div className="p-6 sm:p-10 space-y-8 bg-white border border-[#E7D8C8] rounded-[24px] shadow-sm">
-            <div className="text-center space-y-2">
+            <div className="text-center space-y-3">
               <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#E86F1D]">
                 {lang === "hi" ? "सदस्यता पंजीकरण" : "Membership Registration"}
               </h2>
@@ -628,6 +650,16 @@ export default function MembershipPage() {
                   ? "पहले बेसिक जानकारी भरें, सदस्यता शुल्क का भुगतान करें, और उसके बाद पूरा फ़ॉर्म भरें।"
                   : "Fill your basic details, pay your membership fee, and then complete the Full Form."}
               </p>
+              <div>
+                <a
+                  href="/sksm/SKSM-Membership-Form.pdf"
+                  download="SKSM-Membership-Form.pdf"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFF8F2] hover:bg-[#FDEBD0] text-[#B4531A] border border-[#D4A359] text-xs font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#E86F1D]" />
+                  <span>{lang === "hi" ? "ऑफ़लाइन फ़ॉर्म डाउनलोड करें (PDF)" : "Download Offline Form (PDF)"}</span>
+                </a>
+              </div>
             </div>
 
             {/* 3-Step Progress Indicator */}
@@ -904,349 +936,301 @@ export default function MembershipPage() {
                   </span>
                 </div>
 
-              {/* SECTION 1: PERSONAL DETAILS */}
+              {/* SECTION 1: APPLICANT & SPOUSE DETAILS (MATCHING SKSM PDF FORM) */}
               <div className="space-y-5 pt-4 border-t border-[#F3F4F6]">
                 <h3 className="font-editorial text-xl font-bold text-[#E86F1D]">
-                  {lang === "hi" ? "व्यक्तिगत विवरण" : "Personal Details"}
+                  {lang === "hi" ? "आवेदक का विवरण (SKSM फॉर्म)" : "Applicant Details"}
                 </h3>
 
-                {/* Photo Upload */}
+                {/* Recent Passport Size Photo */}
                 <div>
                   <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                    {lang === "hi" ? "फोटो" : "Photo"}
+                    {lang === "hi" ? "पासपोर्ट साइज़ फोटो (Recent Passport Size Photo)" : "Recent Passport Size Photo"}
                   </label>
-                  <div className="border border-dashed border-[#E86F1D] rounded-md px-3 py-2 bg-white inline-flex items-center gap-2.5">
-                    <label className="inline-flex items-center px-3 py-1 rounded border border-[#D1D5DB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-semibold text-[#1F1712] cursor-pointer transition-colors">
-                      <span>Choose File</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            setFormData({ ...formData, photoName: e.target.files[0].name });
-                          }
-                        }}
-                      />
-                    </label>
-                    <span className="text-xs text-[#6B7280]">
-                      {formData.photoName || "No file chosen"}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="border border-dashed border-[#E86F1D] rounded-md px-3 py-2 bg-white inline-flex items-center gap-2.5">
+                      <label className="inline-flex items-center px-3 py-1 rounded border border-[#D1D5DB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-semibold text-[#1F1712] cursor-pointer transition-colors">
+                        <span>Choose Photo</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  photoName: file.name,
+                                  photoPreview: typeof reader.result === "string" ? reader.result : "",
+                                }));
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                        />
+                      </label>
+                      <span className="text-xs text-[#6B7280]">{formData.photoName || "No file chosen"}</span>
+                    </div>
+                    {formData.photoPreview && (
+                      <img src={formData.photoPreview} alt="Preview" className="w-12 h-14 object-cover rounded border border-[#D1D5DB]" />
+                    )}
                   </div>
                 </div>
 
-                {/* Row 1: Full Name, S/o W/o D/o, Gender (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label htmlFor="mem-fullname" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "पूरा नाम" : "Full Name"} <span className="text-red-500">*</span>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Applicant Name <span className="text-red-500">*</span>
                     </label>
                     <input
-                      id="mem-fullname"
                       type="text"
                       required
-                      maxLength={60}
-                      placeholder={lang === "hi" ? "पूरा नाम" : "Full Name"}
+                      maxLength={120}
                       value={formData.fullName}
-                      onChange={(e) => {
-                        setFormData({ ...formData, fullName: e.target.value });
-                        if (errors.fullName && validateName(e.target.value) === null) {
-                          setErrors((prev) => ({ ...prev, fullName: undefined }));
-                        }
-                      }}
-                      onBlur={() => handleBlur("fullName")}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
-                    {errors.fullName && (touched.fullName || errors.fullName) && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">{errors.fullName}</p>
-                    )}
                   </div>
-
                   <div>
-                    <label htmlFor="mem-guardian" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "पिता / पति का नाम" : "S/o, W/o, D/o"}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Spouse Name</label>
                     <input
-                      id="mem-guardian"
                       type="text"
-                      maxLength={60}
-                      placeholder={lang === "hi" ? "पिता / पति का नाम" : "S/o, W/o, D/o Name"}
-                      value={formData.guardianName}
-                      onChange={(e) => setFormData({ ...formData, guardianName: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      maxLength={120}
+                      placeholder="Spouse Name"
+                      value={formData.spouseName}
+                      onChange={(e) => setFormData({ ...formData, spouseName: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-
                   <div>
-                    <label htmlFor="mem-gender" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "लिंग" : "Gender"} <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="mem-gender"
-                      value={formData.gender}
-                      onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none transition-all cursor-pointer"
-                    >
-                      <option value="">{lang === "hi" ? "--लिंग चुनें--" : "--Select Gender--"}</option>
-                      <option value="Male">{lang === "hi" ? "पुरुष (Male)" : "Male"}</option>
-                      <option value="Female">{lang === "hi" ? "महिला (Female)" : "Female"}</option>
-                      <option value="Other">{lang === "hi" ? "अन्य (Other)" : "Other"}</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Row 2: Caste, Gotra, Email (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                  <div>
-                    <label htmlFor="mem-caste" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "जाति" : "Caste"}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Date of Birth</label>
                     <input
-                      id="mem-caste"
-                      type="text"
-                      maxLength={40}
-                      placeholder={lang === "hi" ? "जाति" : "Caste"}
-                      value={formData.caste}
-                      onChange={(e) => setFormData({ ...formData, caste: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="mem-gotra" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "गोत्र" : "Gotra"}
-                    </label>
-                    <input
-                      id="mem-gotra"
-                      type="text"
-                      maxLength={40}
-                      placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
-                      value={formData.gotra}
-                      onChange={(e) => setFormData({ ...formData, gotra: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="mem-email" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "ईमेल" : "Email"}
-                    </label>
-                    <input
-                      id="mem-email"
-                      type="email"
-                      maxLength={254}
-                      placeholder="email@domain.com"
-                      value={formData.email}
-                      onChange={(e) => {
-                        setFormData({ ...formData, email: e.target.value });
-                        if (errors.email && validateEmail(e.target.value) === null) {
-                          setErrors((prev) => ({ ...prev, email: undefined }));
-                        }
-                      }}
-                      onBlur={() => handleBlur("email")}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
-                    />
-                    {errors.email && (touched.email || errors.email) && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">{errors.email}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Row 3: Phone Number, Date of Birth, Empty Col (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                  <div>
-                    <label htmlFor="mem-phone" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "मोबाइल नंबर" : "Phone Number"} <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative flex items-center">
-                      <span className="absolute left-3 text-xs text-[#4B5563] font-medium select-none flex items-center gap-1.5">
-                        <span>🇮🇳</span>
-                        <span>+91</span>
-                      </span>
-                      <input
-                        id="mem-phone"
-                        type="tel"
-                        inputMode="numeric"
-                        required
-                        maxLength={10}
-                        placeholder=""
-                        value={formData.phone}
-                        onChange={(e) => {
-                          let val = e.target.value.replace(/\D/g, "");
-                          if (val.length > 10 && val.startsWith("91")) {
-                            val = val.slice(2);
-                          }
-                          const sanitized = val.slice(0, 10);
-                          setFormData({ ...formData, phone: sanitized });
-                          if (errors.phone && validateMobile(sanitized, true) === null) {
-                            setErrors((prev) => ({ ...prev, phone: undefined }));
-                          }
-                        }}
-                        onBlur={() => handleBlur("phone")}
-                        className="w-full h-11 !pl-16 pr-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none transition-all"
-                      />
-                    </div>
-                    {errors.phone && (touched.phone || errors.phone) && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">{errors.phone}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="mem-dob" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "जन्म तिथि" : "Date of Birth"}
-                    </label>
-                    <input
-                      id="mem-dob"
                       type="date"
                       value={formData.dob}
                       onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none transition-all cursor-pointer"
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-
-                  {/* Empty 3rd Column for exact 3-col alignment */}
-                  <div className="hidden sm:block" />
-                </div>
-              </div>
-
-              {/* SECTION 2: ADDRESS DETAILS */}
-              <div className="space-y-5 pt-4 border-t border-[#F3F4F6]">
-                <h3 className="font-editorial text-xl font-bold text-[#E86F1D]">
-                  {lang === "hi" ? "पते का विवरण" : "Address Details"}
-                </h3>
-
-                {/* Row 1: State, District, Address (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                   <div>
-                    <label htmlFor="mem-state" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "राज्य" : "State"} <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="mem-state"
-                      value={formData.state}
-                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none transition-all cursor-pointer"
-                    >
-                      <option value="Haryana">Haryana (हरियाणा)</option>
-                      <option value="Delhi">Delhi (दिल्ली)</option>
-                      <option value="Uttar Pradesh">Uttar Pradesh (उत्तर प्रदेश)</option>
-                      <option value="Rajasthan">Rajasthan (राजस्थान)</option>
-                      <option value="Punjab">Punjab (पंजाब)</option>
-                      <option value="Madhya Pradesh">Madhya Pradesh (मध्य प्रदेश)</option>
-                      <option value="Bihar">Bihar (बिहार)</option>
-                      <option value="Maharashtra">Maharashtra (महाराष्ट्र)</option>
-                      <option value="Gujarat">Gujarat (गुजरात)</option>
-                      <option value="Other">Other State (अन्य)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="mem-district" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "जिला" : "District"} <span className="text-red-500">*</span>
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Date of Marriage</label>
                     <input
-                      id="mem-district"
-                      type="text"
-                      placeholder={lang === "hi" ? "--जिला चुनें--" : "--Select District--"}
-                      value={formData.district}
-                      onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      type="date"
+                      value={formData.marriageDate}
+                      onChange={(e) => setFormData({ ...formData, marriageDate: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-
-                  <div>
-                    <label htmlFor="mem-address" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "वर्तमान पता" : "Address"} <span className="text-red-500">*</span>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Residence Address <span className="text-red-500">*</span>
                     </label>
                     <input
-                      id="mem-address"
                       type="text"
-                      placeholder={lang === "hi" ? "वर्तमान पता" : "Current Address"}
+                      required
+                      maxLength={300}
+                      placeholder="Full Residence Address"
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-                </div>
-
-                {/* Row 2: Ward Number, Pincode, Empty Col (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                   <div>
-                    <label htmlFor="mem-ward" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "वार्ड नंबर" : "Ward Number"}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">City</label>
                     <input
-                      id="mem-ward"
                       type="text"
-                      maxLength={20}
-                      placeholder={lang === "hi" ? "वार्ड नंबर" : "Ward Number"}
-                      value={formData.wardNumber}
-                      onChange={(e) => setFormData({ ...formData, wardNumber: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      placeholder="City"
+                      value={formData.district}
+                      onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-
                   <div>
-                    <label htmlFor="mem-pincode" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "पिनकोड" : "Pincode"}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">State</label>
                     <input
-                      id="mem-pincode"
+                      type="text"
+                      placeholder="State"
+                      value={formData.state}
+                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Pin Code</label>
+                    <input
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
-                      placeholder={lang === "hi" ? "पिनकोड" : "Pincode"}
+                      placeholder="Pin Code"
                       value={formData.pincode}
                       onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
-
-                  {/* Empty 3rd Column for exact 3-col alignment */}
-                  <div className="hidden sm:block" />
-                </div>
-
-                {/* Row 3: Occupation, Occupation Details, Empty Col (3 Equal Columns) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                   <div>
-                    <label htmlFor="mem-occupation" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "व्यवसाय" : "Occupation"}
-                    </label>
-                    <select
-                      id="mem-occupation"
-                      value={formData.occupation}
-                      onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none transition-all cursor-pointer"
-                    >
-                      <option value="">{lang === "hi" ? "--व्यवसाय चुनें--" : "--Select Occupation--"}</option>
-                      <option value="Business">{lang === "hi" ? "व्यवसाय (Business)" : "Business"}</option>
-                      <option value="Private Job">{lang === "hi" ? "निजी सेवा (Private Job)" : "Private Job"}</option>
-                      <option value="Government Job">{lang === "hi" ? "सरकारी सेवा (Govt Job)" : "Government Job"}</option>
-                      <option value="Agriculture">{lang === "hi" ? "कृषि (Agriculture)" : "Agriculture"}</option>
-                      <option value="Social Work">{lang === "hi" ? "समाज सेवा (Social Work)" : "Social Work"}</option>
-                      <option value="Self Employed">{lang === "hi" ? "स्वरोजगार (Self Employed)" : "Self Employed"}</option>
-                      <option value="Student">{lang === "hi" ? "विद्यार्थी (Student)" : "Student"}</option>
-                      <option value="Homemaker">{lang === "hi" ? "गृहिणी (Homemaker)" : "Homemaker"}</option>
-                      <option value="Other">{lang === "hi" ? "अन्य (Other)" : "Other"}</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="mem-occ-details" className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                      {lang === "hi" ? "व्यवसाय का विवरण" : "Occupation Details"}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Telephone No.</label>
                     <input
-                      id="mem-occ-details"
-                      type="text"
-                      placeholder={lang === "hi" ? "विवरण दर्ज करें" : "Mention Details"}
-                      value={formData.occupationDetails}
-                      onChange={(e) => setFormData({ ...formData, occupationDetails: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] placeholder:text-[#9CA3AF] outline-none transition-all"
+                      type="tel"
+                      maxLength={20}
+                      placeholder="Landline / Alt Phone"
+                      value={formData.telephone}
+                      onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
+                </div>
+                <p className="text-xs italic text-[#4B5563]">
+                  <strong>Documents Required:</strong> 1. Aadhaar Card Self &amp; Spouse &nbsp;•&nbsp; 2. PAN Card / Voter ID Self &amp; Spouse
+                </p>
+              </div>
 
-                  {/* Empty 3rd Column for exact 3-col alignment */}
-                  <div className="hidden sm:block" />
+              {/* SECTION 2: BUSINESS / ORGANIZATION DETAILS */}
+              <div className="space-y-5 pt-4 border-t border-[#F3F4F6]">
+                <h3 className="font-editorial text-xl font-bold text-[#E86F1D]">
+                  {lang === "hi" ? "व्यवसाय / संस्थान का विवरण" : "Business / Organization's Details"}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Name of the Organization</label>
+                    <input
+                      type="text"
+                      maxLength={150}
+                      placeholder="Organization Name"
+                      value={formData.orgName}
+                      onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Designation in the Organization</label>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      placeholder="Designation"
+                      value={formData.orgDesignation}
+                      onChange={(e) => setFormData({ ...formData, orgDesignation: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Business Address</label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      placeholder="Business Address"
+                      value={formData.businessAddress}
+                      onChange={(e) => setFormData({ ...formData, businessAddress: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+                    <input
+                      type="text"
+                      placeholder="Business City"
+                      value={formData.businessCity}
+                      onChange={(e) => setFormData({ ...formData, businessCity: e.target.value })}
+                      className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Business State"
+                      value={formData.businessState}
+                      onChange={(e) => setFormData({ ...formData, businessState: e.target.value })}
+                      className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Pin Code"
+                      value={formData.businessPincode}
+                      onChange={(e) => setFormData({ ...formData, businessPincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                      className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Business Mobile No.</label>
+                    <input
+                      type="tel"
+                      maxLength={15}
+                      placeholder="Business Mobile"
+                      value={formData.businessMobile}
+                      onChange={(e) => setFormData({ ...formData, businessMobile: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Nature of Business Activity</label>
+                    <input
+                      type="text"
+                      maxLength={150}
+                      placeholder="e.g. Manufacturing, Trading, Service"
+                      value={formData.businessNature}
+                      onChange={(e) => setFormData({ ...formData, businessNature: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* REFERENCE & PAYMENT BANK DETAILS */}
+              <div className="space-y-5 pt-4 border-t border-[#F3F4F6]">
+                <h3 className="font-editorial text-xl font-bold text-[#E86F1D]">
+                  {lang === "hi" ? "रेफ़रेंस एवं बैंक विवरण" : "Reference & Payment Bank Details"}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Reference By (Name)</label>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      placeholder="Reference Person Name"
+                      value={formData.referenceName}
+                      onChange={(e) => setFormData({ ...formData, referenceName: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Reference Mobile No.</label>
+                    <input
+                      type="tel"
+                      maxLength={15}
+                      placeholder="Reference Mobile"
+                      value={formData.referenceMobile}
+                      onChange={(e) => setFormData({ ...formData, referenceMobile: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Your Bank Name</label>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      placeholder="e.g. HDFC / SBI / ICICI"
+                      value={formData.bankName}
+                      onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Branch &amp; Payment Date</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Branch"
+                        value={formData.bankBranch}
+                        onChange={(e) => setFormData({ ...formData, bankBranch: e.target.value })}
+                        className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                      />
+                      <input
+                        type="date"
+                        value={formData.paymentDate}
+                        onChange={(e) => setFormData({ ...formData, paymentDate: e.target.value })}
+                        className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1368,23 +1352,59 @@ export default function MembershipPage() {
             </form>
             )}
 
-            {/* STEP 4: SUCCESS CONFIRMATION */}
+            {/* STEP 4: SUCCESS CONFIRMATION + PRINTABLE FILLED FORM */}
             {step === 4 && (
-              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 text-center space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1712]">
-                  {lang === "hi" ? "सदस्यता आवेदन सफलतापूर्वक प्राप्त हुआ!" : "Membership Application Received!"}
-                </h3>
-                <p className="text-sm text-[#374151] max-w-lg mx-auto">
-                  {lang === "hi"
-                    ? `जय श्री कृष्ण ${formData.fullName}! आपका पूरा फ़ॉर्म और UTR (${utr}) सिस्टम में दर्ज हो गया है। कन्फ़र्मेशन ईमेल ${formData.email} पर भेजा जा रहा है।`
-                    : `Jai Shri Krishna ${formData.fullName}! Your Full Form and UTR (${utr}) have been saved. Confirmation email is sent to ${formData.email}.`}
-                </p>
-                {completedMemberId && (
-                  <p className="text-xs font-mono font-bold text-emerald-800 bg-white inline-block px-3 py-1.5 rounded-lg border border-emerald-200">
-                    Reference ID: {completedMemberId}
+              <div className="space-y-8">
+                <div className="print:hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-6 text-center space-y-3">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                  <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1712]">
+                    {lang === "hi" ? "सदस्यता आवेदन सफलतापूर्वक प्राप्त हुआ!" : "Membership Application Received!"}
+                  </h3>
+                  <p className="text-sm text-[#374151] max-w-lg mx-auto">
+                    {lang === "hi"
+                      ? `जय श्री कृष्ण ${formData.fullName}! आपका पूरा फ़ॉर्म और UTR (${utr}) सिस्टम में दर्ज हो गया है। नीचे आपका भरा हुआ फ़ॉर्म तैयार है — आप इसे प्रिंट कर सकते हैं।`
+                      : `Jai Shri Krishna ${formData.fullName}! Your Full Form and UTR (${utr}) have been saved. Your filled Membership Form is ready below to print.`}
                   </p>
-                )}
+                  {completedMemberId && (
+                    <p className="text-xs font-mono font-bold text-emerald-800 bg-white inline-block px-3 py-1.5 rounded-lg border border-emerald-200">
+                      Membership No.: {completedMemberId}
+                    </p>
+                  )}
+                </div>
+
+                <PrintableMembershipForm
+                  data={{
+                    membershipNo: completedMemberId || "SKSM-PENDING",
+                    date: new Date().toLocaleDateString("en-IN"),
+                    planId,
+                    utr,
+                    fullName: formData.fullName,
+                    spouseName: formData.spouseName,
+                    dob: formData.dob,
+                    marriageDate: formData.marriageDate,
+                    address: formData.address,
+                    district: formData.district,
+                    state: formData.state,
+                    pincode: formData.pincode,
+                    phone: formData.phone,
+                    telephone: formData.telephone,
+                    email: formData.email,
+                    photoPreview: formData.photoPreview,
+                    orgName: formData.orgName,
+                    orgDesignation: formData.orgDesignation,
+                    businessAddress: formData.businessAddress,
+                    businessCity: formData.businessCity,
+                    businessState: formData.businessState,
+                    businessPincode: formData.businessPincode,
+                    businessMobile: formData.businessMobile,
+                    businessNature: formData.businessNature,
+                    referenceName: formData.referenceName,
+                    referenceMobile: formData.referenceMobile,
+                    bankName: formData.bankName,
+                    bankBranch: formData.bankBranch,
+                    paymentDate: formData.paymentDate,
+                  }}
+                />
               </div>
             )}
           </div>
