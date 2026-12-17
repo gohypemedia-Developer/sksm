@@ -48,6 +48,18 @@ export default function MembershipPage() {
   });
   const [copiedUpi, setCopiedUpi] = useState(false);
 
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [utr, setUtr] = useState("");
+  const [utrError, setUtrError] = useState<string | null>(null);
+  const [paymentIntent, setPaymentIntent] = useState<{
+    donationId?: string;
+    submitToken?: string;
+    upiUri?: string;
+  } | null>(null);
+  const [isSubmittingStep, setIsSubmittingStep] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [completedMemberId, setCompletedMemberId] = useState<string | null>(null);
+
   const handleCopyUpi = () => {
     navigator.clipboard.writeText("68750508504");
     setCopiedUpi(true);
@@ -59,76 +71,84 @@ export default function MembershipPage() {
 
   const tiers = [
     {
-      name: "Shri Banke Bihari Temple",
-      nameHi: "श्री बांके बिहारी मंदिर",
-      price: 1100,
-      period: "contact for details",
-      periodHi: "जानकारी के लिए संपर्क करें",
-      desc: "A sacred temple vision for South Delhi, dedicated to Shri Krishna and inspired by the devotional heritage of Braj.",
-      descHi: "दक्षिण दिल्ली में श्रीकृष्ण को समर्पित और ब्रज की भक्ति परंपरा से प्रेरित भव्य मंदिर निर्माण का संकल्प।",
-      features: ["Temple development in South Delhi","Prayer, devotion and spiritual learning","Completion date to be announced"],
-      featuresHi: ["दक्षिण दिल्ली में मंदिर निर्माण","भक्ति, आराधना और आध्यात्मिक शिक्षा","पूर्ण होने की तिथि अभी घोषित नहीं"],
+      id: "silver",
+      name: "Seva Membership",
+      nameHi: "सेवा सदस्यता",
+      price: 101000,
+      period: "₹1,01,000 (1 Lakh 1 Thousand)",
+      periodHi: "₹1,01,000 (1 लाख 1 हज़ार)",
+      desc: "Foundational membership supporting Shri Banke Bihari Temple, Gau-Seva & Vedic Gurukul.",
+      descHi: "श्री बांके बिहारी मंदिर निर्माण, गौ-सेवा एवं वैदिक गुरुकुल के लिए आधारभूत सदस्यता।",
+      features: [
+        "Official Trust Membership Certificate & Pass",
+        "Temple Seva & Gau-Seva Sponsorship",
+        "Priority Invitation to Braj Mahotsav",
+      ],
+      featuresHi: [
+        "आधिकारिक ट्रस्ट सदस्यता प्रमाणपत्र एवं पास",
+        "मंदिर सेवा एवं गौ-सेवा में सहभागिता",
+        "ब्रज महोत्सव में विशेष आमंत्रण",
+      ],
       highlight: false,
-      cardStyle: "bg-[#FFF9F2] border border-[#E7D8C8] shadow-warm-sm hover:border-[#E86F1D]/40 relative",
-      badgeText: "SEVA",
-      badgeTextHi: "सेवा",
-      badgeStyle: "",
+      cardStyle: "bg-[#FFF9F2] border-2 border-[#E7D8C8] shadow-warm-sm hover:border-[#E86F1D]/60 relative",
+      badgeText: "₹1,01,000",
+      badgeTextHi: "₹1,01,000",
+      badgeStyle: "bg-[#E86F1D]/15 text-[#B4531A] border border-[#E86F1D]/30",
       priceColor: "text-[#E86F1D]",
       checkColor: "text-[#2F5A43]",
       buttonStyle: "btn-outline w-full",
     },
     {
-      name: "Braj Culture & Heritage",
-      nameHi: "ब्रज संस्कृति एवं विरासत",
-      price: 5100,
-      period: "contact for details",
-      periodHi: "जानकारी के लिए संपर्क करें",
-      desc: "Preserving the living traditions of Braj through devotional arts, music, storytelling and cultural gatherings.",
-      descHi: "भक्ति कला, संगीत, कथा और सांस्कृतिक आयोजनों से ब्रज की जीवंत परंपराओं का संरक्षण एवं प्रसार।",
-      features: ["Devotional music and traditional dance","Katha and Krishna leela","Cultural awareness for younger generations"],
-      featuresHi: ["भक्ति संगीत और पारंपरिक नृत्य","कथा और श्रीकृष्ण लीला","युवा पीढ़ी में सांस्कृतिक जागृति"],
-      highlight: false,
-      cardStyle: "bg-gradient-to-b from-[#FAFBFD] to-[#EEF1F6] border-2 border-[#C0C7D2] shadow-warm-sm hover:border-[#9AA5B5] relative",
-      badgeText: "SEVA",
-      badgeTextHi: "सेवा",
-      badgeStyle: "bg-[#E2E6ED] text-[#4A5568] border border-[#CBD2DC]",
-      priceColor: "text-[#3B4656]",
-      checkColor: "text-[#4A5E6D]",
-      buttonStyle: "w-full min-h-[48px] px-6 bg-[#E2E6ED] hover:bg-[#D4DAE4] text-[#2D3748] font-bold text-xs uppercase tracking-wider rounded-xl border border-[#CBD2DC] transition-all shadow-sm hover:shadow flex items-center justify-center cursor-pointer",
-    },
-    {
-      name: "Community Seva",
-      nameHi: "समाज सेवा एवं जनकल्याण",
-      price: 11000,
-      period: "contact for details",
-      periodHi: "जानकारी के लिए संपर्क करें",
-      desc: "Bringing compassion into everyday life through community participation, care for elders and respect for nature.",
-      descHi: "सामाजिक सहभागिता, वरिष्ठ नागरिकों के सम्मान और प्रकृति संरक्षण द्वारा करुणा को जीवन से जोड़ना।",
-      features: ["Proposed gaushala within the temple campus","Proposed hospital for accessible healthcare","Proposed home for senior citizens"],
-      featuresHi: ["मंदिर परिसर में प्रस्तावित गौशाला","सुलभ स्वास्थ्य सेवा हेतु प्रस्तावित चिकित्सालय","वरिष्ठ नागरिकों के लिए प्रस्तावित वृद्धाश्रम"],
+      id: "gold",
+      name: "Patron Membership",
+      nameHi: "संरक्षक सदस्यता",
+      price: 501000,
+      period: "₹5,01,000 (5 Lakh 1 Thousand)",
+      periodHi: "₹5,01,000 (5 लाख 1 हज़ार)",
+      desc: "Patron partnership empowering Chikitsa Sansthan, Bhajan-Kirtan & rural welfare.",
+      descHi: "चिकित्सा संस्थान, भजन-कीर्तन एवं ग्राम कल्याण के लिए संरक्षक सहभागिता।",
+      features: [
+        "All ₹1,01,000 Seva Membership Benefits",
+        "Medical & Rural Welfare Camp Sponsorship",
+        "VIP Seating & Stage Felicitation at Mahotsav",
+      ],
+      featuresHi: [
+        "₹1,01,000 सदस्यता के सभी लाभ",
+        "चिकित्सा एवं जनकल्याण शिविर प्रायोजन",
+        "महोत्सव में मंच सम्मान एवं वीआईपी स्थान",
+      ],
       highlight: true,
       cardStyle: "bg-gradient-to-b from-[#FFFDF7] via-[#FFF9EA] to-[#FFF3D6] border-2 border-[#D4A359] shadow-warm-md hover:border-[#C68A2E] relative",
-      badgeText: "SEVA",
-      badgeTextHi: "सेवा",
+      badgeText: "POPULAR • ₹5,01,000",
+      badgeTextHi: "लोकप्रिय • ₹5,01,000",
       badgeStyle: "bg-gradient-to-r from-[#D48820] to-[#E86F1D] text-white shadow-warm-sm",
       priceColor: "text-[#C67A18]",
       checkColor: "text-[#2F5A43]",
       buttonStyle: "btn-primary w-full",
     },
     {
-      name: "Krishna Bhakti & Sanskar",
-      nameHi: "श्रीकृष्ण भक्ति एवं संस्कार",
-      price: 51000,
-      period: "contact for details",
-      periodHi: "जानकारी के लिए संपर्क करें",
-      desc: "Sharing Shri Krishna’s teachings and Sanatan values through spiritual programmes, bhajans and kirtan.",
-      descHi: "आध्यात्मिक आयोजनों, भजन और कीर्तन द्वारा श्रीकृष्ण की शिक्षाओं एवं सनातन मूल्यों का प्रसार।",
-      features: ["Bhajan, kirtan and devotional celebrations","Spiritual storytelling and moral values","Love, harmony and selfless service"],
-      featuresHi: ["भजन, कीर्तन और भक्ति समारोह","आध्यात्मिक कथा एवं नैतिक मूल्य","प्रेम, सद्भाव और निःस्वार्थ सेवा"],
+      id: "platinum",
+      name: "Maha Patron Membership",
+      nameHi: "महा संरक्षक सदस्यता",
+      price: 1100000,
+      period: "₹11,00,000 (11 Lakh)",
+      periodHi: "₹11,00,000 (11 लाख)",
+      desc: "Highest patron stewardship for Shri Banke Bihari Temple construction & campus.",
+      descHi: "श्री बांके बिहारी मंदिर निर्माण एवं परिसर सेवाओं के लिए सर्वोच्च महा-संरक्षक सहभागिता।",
+      features: [
+        "Lifetime Maha Patron Honor & Framed Scroll",
+        "Permanent Name Inscription at Temple Campus",
+        "VIP Family Hospitality & Trust Advisory Updates",
+      ],
+      featuresHi: [
+        "आजीवन महा-संरक्षक सम्मान एवं प्रशस्ति पत्र",
+        "मंदिर परिसर में स्थायी नाम अंकन",
+        "सपरिवार विशेष आतिथ्य एवं ट्रस्ट अपडेट्स",
+      ],
       highlight: false,
       cardStyle: "bg-gradient-to-b from-[#F9FAFC] via-[#F2F4F8] to-[#E5E9F0] border-2 border-[#A3AFBF] shadow-warm-sm hover:border-[#8291A5] relative",
-      badgeText: "SEVA",
-      badgeTextHi: "सेवा",
+      badgeText: "MAHA PATRON • ₹11,00,000",
+      badgeTextHi: "महा संरक्षक • ₹11,00,000",
       badgeStyle: "bg-[#2B3545] text-white shadow-sm",
       priceColor: "text-[#242C37]",
       checkColor: "text-[#3B4856]",
@@ -150,10 +170,11 @@ export default function MembershipPage() {
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleStep1Continue = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     const nameErr = validateName(formData.fullName);
-    const emailErr = formData.email ? validateEmail(formData.email) : null;
+    const emailErr = validateEmail(formData.email);
     const phoneErr = validateMobile(formData.phone, true);
 
     if (nameErr || emailErr || phoneErr) {
@@ -163,20 +184,116 @@ export default function MembershipPage() {
         phone: phoneErr || undefined,
       });
       if (nameErr) document.getElementById("mem-fullname")?.focus();
-      else if (emailErr) document.getElementById("mem-email")?.focus();
       else if (phoneErr) document.getElementById("mem-phone")?.focus();
+      else if (emailErr) document.getElementById("mem-email")?.focus();
       return;
     }
 
-    const plan = MEMBERSHIP_PLANS.find((p) => p.id === planId) ?? MEMBERSHIP_PLANS[0];
+    setIsSubmittingStep(true);
+    try {
+      const res = await fetch("/api/donations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: sanitizeName(formData.fullName),
+          email: sanitizeEmail(formData.email),
+          mobile: sanitizeMobile(formData.phone),
+          planId,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPaymentIntent({
+          donationId: data.donationId,
+          submitToken: data.submitToken,
+          upiUri: data.upiUri,
+        });
+      } else {
+        setPaymentIntent(null);
+      }
+    } catch {
+      setPaymentIntent(null);
+    } finally {
+      setIsSubmittingStep(false);
+      setStep(2);
+      document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
-    // Scroll to the QR payment card smoothly
-    const qrSection = document.getElementById("payment-qr");
-    if (qrSection) {
-      qrSection.scrollIntoView({ behavior: "smooth" });
+  const handleStep2ConfirmPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedUtr = utr.trim().replace(/\s+/g, "");
+    if (!/^[a-zA-Z0-9]{6,32}$/.test(cleanedUtr)) {
+      setUtrError(
+        lang === "hi"
+          ? "कृपया मान्य 12-अंकीय UTR / ट्रांज़ैक्शन रेफ़रेंस नंबर दर्ज करें।"
+          : "Please enter a valid UTR / Transaction Reference Number (6–32 characters)."
+      );
+      return;
+    }
+    setUtrError(null);
+    setIsSubmittingStep(true);
+
+    if (paymentIntent?.donationId && paymentIntent?.submitToken) {
+      try {
+        await fetch(`/api/donations/${encodeURIComponent(paymentIntent.donationId)}/paid`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            utr: cleanedUtr,
+            submitToken: paymentIntent.submitToken,
+          }),
+        });
+      } catch {
+        // Proceed to Full Form even if network call fails
+      }
     }
 
-    window.location.href = "https://wa.me/918750508506?text=" + encodeURIComponent("Jai Shri Krishna. I would like membership information. Name: " + sanitizeName(formData.fullName) + ". Interest: " + tiers[MEMBERSHIP_PLANS.indexOf(plan)].name);
+    setIsSubmittingStep(false);
+    setStep(3);
+    document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitError(null);
+    setIsSubmittingStep(true);
+    try {
+      const res = await fetch("/api/membership/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planId,
+          utr: utr.trim(),
+          donationId: paymentIntent?.donationId,
+          fullName: sanitizeName(formData.fullName),
+          email: sanitizeEmail(formData.email),
+          phone: sanitizeMobile(formData.phone),
+          guardianName: formData.guardianName,
+          gender: formData.gender,
+          gotra: formData.gotra,
+          dob: formData.dob,
+          state: formData.state,
+          district: formData.district,
+          address: formData.address,
+          pincode: formData.pincode,
+          occupation: formData.occupation,
+          occupationDetails: formData.occupationDetails,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(json.error || "Could not submit form. Please check your details.");
+        setIsSubmittingStep(false);
+        return;
+      }
+      setCompletedMemberId(json.memberId || "SKSM-MEM");
+      setStep(4);
+    } catch {
+      setSubmitError("Network error while saving your membership form. Please try again.");
+    } finally {
+      setIsSubmittingStep(false);
+    }
   };
 
   return (
@@ -285,7 +402,7 @@ export default function MembershipPage() {
             <HeadingDivider className="mt-2" />
           </div>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
             {tiers.map((tier) => (
               <StaggerItem key={tier.name} className="h-full">
                 <div
@@ -308,11 +425,11 @@ export default function MembershipPage() {
                     </div>
 
                     <div className="py-3 border-y border-[#2B201A]/10">
-                      <span className={`font-sans text-3xl font-bold tracking-tight ${tier.priceColor}`}>
-                        {lang === "hi" ? "जुड़ें" : "Join us"}
+                      <span className={`font-sans text-3xl font-bold tracking-tight tabular-nums ${tier.priceColor}`}>
+                        {formatINR(tier.price)}
                       </span>
-                      <span className="text-xs text-[#2B201A]/60 ml-1.5 font-semibold">
-                        SKSM / {lang === "hi" && tier.periodHi ? tier.periodHi : tier.period}
+                      <span className="block text-xs text-[#2B201A]/70 mt-0.5 font-semibold">
+                        {lang === "hi" && tier.periodHi ? tier.periodHi : tier.period}
                       </span>
                     </div>
 
@@ -326,12 +443,17 @@ export default function MembershipPage() {
                     </ul>
                   </div>
 
-                  <div className="card-action">
+                  <div className="card-action pt-4">
                     <button
-                      onClick={() => { window.location.href = "https://wa.me/918750508506?text=" + encodeURIComponent("Please share participation details for " + tier.name); }}
+                      type="button"
+                      onClick={() => {
+                        setPlanId(tier.id);
+                        setStep(1);
+                        document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
+                      }}
                       className={tier.buttonStyle}
                     >
-                      {lang === "hi" ? "जानकारी लें" : "Enquire now"}
+                      {lang === "hi" ? "सदस्य बनें" : "Select & Apply"}
                     </button>
                   </div>
                 </div>
@@ -492,10 +614,9 @@ export default function MembershipPage() {
         </div>
       </SectionReveal>
 
-      {/* MEMBERSHIP REGISTRATION FORM */}
-      <section className="section-py bg-[#FBF2E7]/60 border-t border-[#E7D8C8]">
+      {/* MEMBERSHIP REGISTRATION FORM (PROGRESSIVE 3-STEP FLOW) */}
+      <section id="membership-form" className="section-py bg-[#FBF2E7]/60 border-t border-[#E7D8C8]">
         <div className="page-container max-w-4xl space-y-8">
-          {/* Form Card (White Background) */}
           <div className="p-6 sm:p-10 space-y-8 bg-white border border-[#E7D8C8] rounded-[24px] shadow-sm">
             <div className="text-center space-y-2">
               <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#E86F1D]">
@@ -504,48 +625,284 @@ export default function MembershipPage() {
               <HeadingDivider className="my-1.5" />
               <p className="text-sm text-[#4B5563]">
                 {lang === "hi"
-                  ? "अपनी रुचि का सेवा क्षेत्र चुनें और सदस्यता की जानकारी के लिए फाउंडेशन से संपर्क करें।"
-                  : "Choose your area of interest and contact the foundation for membership information."}
+                  ? "पहले बेसिक जानकारी भरें, सदस्यता शुल्क का भुगतान करें, और उसके बाद पूरा फ़ॉर्म भरें।"
+                  : "Fill your basic details, pay your membership fee, and then complete the Full Form."}
               </p>
             </div>
 
-            <form onSubmit={handleFormSubmit} noValidate className="space-y-8">
-              {/* Membership Plan Selection */}
-              <fieldset>
-                <legend className="block text-xs font-bold uppercase tracking-wider text-[#1F1712] mb-2.5">
-                  {lang === "hi" ? "सदस्यता योजना चुनें *" : "Membership Plan *"}
-                </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {MEMBERSHIP_PLANS.map((p) => {
-                    const selected = planId === p.id;
-                    const tierMatch = tiers.find((t) => t.price === p.price);
-                    const displayName = lang === "hi" && tierMatch?.nameHi ? tierMatch.nameHi : p.name;
-                    return (
-                      <label
-                        key={p.id}
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
-                          selected
-                            ? "border-[#E86F1D] bg-[#FFF8F2] shadow-xs"
-                            : "border-[#E5E7EB] bg-white hover:border-[#E86F1D]/40"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <input
-                            type="radio"
-                            name="mem-plan"
-                            value={p.id}
-                            checked={selected}
-                            onChange={() => setPlanId(p.id)}
-                            className="accent-[#E86F1D] w-4 h-4"
-                          />
-                          <span className="text-sm font-semibold text-[#1F1712]">{displayName}</span>
-                        </span>
-                        <span className="text-sm font-bold text-[#E86F1D] tabular-nums">{lang === "hi" ? "जानकारी लें" : "Enquire"}</span>
-                      </label>
-                    );
-                  })}
+            {/* 3-Step Progress Indicator */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+              {[
+                { num: 1, label: lang === "hi" ? "1. बेसिक विवरण" : "1. Basic Details" },
+                { num: 2, label: lang === "hi" ? "2. शुल्क भुगतान" : "2. Pay Fee" },
+                { num: 3, label: lang === "hi" ? "3. पूरा फ़ॉर्म" : "3. Full Form" },
+              ].map((s) => {
+                const active = step === s.num;
+                const done = step > s.num;
+                return (
+                  <div
+                    key={s.num}
+                    className={`rounded-xl px-2 py-2.5 text-xs font-bold border transition-colors ${
+                      done
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                        : active
+                        ? "bg-[#FFF8F2] border-[#E86F1D] text-[#E86F1D]"
+                        : "bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280]"
+                    }`}
+                  >
+                    {done ? `✓ ${s.label}` : s.label}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* STEP 1: BASIC DETAILS + PAY YOUR MEMBERSHIP FEE */}
+            {step === 1 && (
+              <form onSubmit={handleStep1Continue} noValidate className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div>
+                    <label htmlFor="mem-fullname" className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      {lang === "hi" ? "पूरा नाम" : "Full Name"} <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="mem-fullname"
+                      type="text"
+                      required
+                      maxLength={60}
+                      placeholder={lang === "hi" ? "आपका पूरा नाम" : "Your Full Name"}
+                      value={formData.fullName}
+                      onChange={(e) => {
+                        setFormData({ ...formData, fullName: e.target.value });
+                        if (errors.fullName && validateName(e.target.value) === null) {
+                          setErrors((prev) => ({ ...prev, fullName: undefined }));
+                        }
+                      }}
+                      onBlur={() => handleBlur("fullName")}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                    {errors.fullName && <p className="mt-1 text-xs font-semibold text-red-600">{errors.fullName}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="mem-phone" className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      {lang === "hi" ? "मोबाइल नंबर" : "Mobile Number"} <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative flex items-center">
+                      <span className="absolute left-3 text-xs text-[#4B5563] font-medium select-none">🇮🇳 +91</span>
+                      <input
+                        id="mem-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        required
+                        maxLength={10}
+                        placeholder="10-digit mobile"
+                        value={formData.phone}
+                        onChange={(e) => {
+                          let val = e.target.value.replace(/\D/g, "");
+                          if (val.length > 10 && val.startsWith("91")) val = val.slice(2);
+                          const sanitized = val.slice(0, 10);
+                          setFormData({ ...formData, phone: sanitized });
+                          if (errors.phone && validateMobile(sanitized, true) === null) {
+                            setErrors((prev) => ({ ...prev, phone: undefined }));
+                          }
+                        }}
+                        onBlur={() => handleBlur("phone")}
+                        className="w-full h-11 !pl-16 pr-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                      />
+                    </div>
+                    {errors.phone && <p className="mt-1 text-xs font-semibold text-red-600">{errors.phone}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="mem-email" className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      {lang === "hi" ? "ईमेल आईडी" : "Email ID"} <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="mem-email"
+                      type="email"
+                      required
+                      maxLength={254}
+                      placeholder="email@domain.com"
+                      value={formData.email}
+                      onChange={(e) => {
+                        setFormData({ ...formData, email: e.target.value });
+                        if (errors.email && validateEmail(e.target.value) === null) {
+                          setErrors((prev) => ({ ...prev, email: undefined }));
+                        }
+                      }}
+                      onBlur={() => handleBlur("email")}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                    {errors.email && <p className="mt-1 text-xs font-semibold text-red-600">{errors.email}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="mem-district-step1" className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      {lang === "hi" ? "शहर / जिला" : "City / District"}
+                    </label>
+                    <input
+                      id="mem-district-step1"
+                      type="text"
+                      placeholder={lang === "hi" ? "शहर या जिला" : "City or District"}
+                      value={formData.district}
+                      onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                      className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
+                    />
+                  </div>
                 </div>
-              </fieldset>
+
+                {/* Pay Your Membership Fee Options */}
+                <fieldset className="pt-4 border-t border-[#F3F4F6]">
+                  <legend className="block text-sm font-bold text-[#1F1712] mb-3">
+                    {lang === "hi" ? "अपनी सदस्यता शुल्क चुनें (Pay your membership fee) *" : "Pay your membership fee *"}
+                  </legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {MEMBERSHIP_PLANS.map((p) => {
+                      const selected = planId === p.id;
+                      return (
+                        <label
+                          key={p.id}
+                          className={`flex flex-col justify-between gap-1.5 rounded-xl border-2 px-4 py-3.5 cursor-pointer transition-all ${
+                            selected
+                              ? "border-[#E86F1D] bg-[#FFF8F2] shadow-sm"
+                              : "border-[#E5E7EB] bg-white hover:border-[#E86F1D]/50"
+                          }`}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="text-base font-extrabold text-[#E86F1D] tabular-nums">
+                              {formatINR(p.price)}
+                            </span>
+                            <input
+                              type="radio"
+                              name="mem-plan"
+                              value={p.id}
+                              checked={selected}
+                              onChange={() => setPlanId(p.id)}
+                              className="accent-[#E86F1D] w-4 h-4"
+                            />
+                          </span>
+                          <span className="text-xs font-bold text-[#1F1712]">{p.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <button
+                  type="submit"
+                  disabled={isSubmittingStep}
+                  className="w-full py-4 px-6 rounded-xl bg-[#E86F1D] hover:bg-[#D45A0E] disabled:opacity-60 text-white font-bold text-sm sm:text-base uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer text-center"
+                >
+                  {isSubmittingStep
+                    ? lang === "hi"
+                      ? "प्रक्रिया चल रही है..."
+                      : "Preparing Payment..."
+                    : lang === "hi"
+                    ? `सदस्यता शुल्क भुगतान करें (${formatINR(findPlan(planId)?.price ?? 101000)}) →`
+                    : `Pay your membership fee (${formatINR(findPlan(planId)?.price ?? 101000)}) →`}
+                </button>
+              </form>
+            )}
+
+            {/* STEP 2: UPI / BANK TRANSFER + UTR VERIFICATION */}
+            {step === 2 && (
+              <form onSubmit={handleStep2ConfirmPayment} className="space-y-6">
+                <div className="rounded-2xl bg-[#FFF8F2] border border-[#E86F1D]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#B4531A]">
+                      {lang === "hi" ? "चयनित सदस्यता शुल्क" : "Selected Membership Fee"}
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#2B201A] tabular-nums">
+                      {formatINR(findPlan(planId)?.price ?? 101000)} — {findPlan(planId)?.name}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="text-xs font-bold text-[#E86F1D] hover:underline self-start sm:self-center cursor-pointer"
+                  >
+                    {lang === "hi" ? "← विवरण बदलें" : "← Edit Details"}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                  <div className="md:col-span-5 flex flex-col items-center text-center space-y-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-5">
+                    <QrCode className="w-10 h-10 text-[#E86F1D]" />
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#2B201A]">
+                      SKSM Foundation Bank / UPI
+                    </p>
+                    <div className="text-xs text-[#374151] space-y-1">
+                      <p className="font-bold">IDFC FIRST BANK (OKHLA BRANCH)</p>
+                      <p>A/C: <span className="font-mono font-bold">68750508504</span></p>
+                      <p>IFSC: <span className="font-mono font-bold">IDFB0020107</span></p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyUpi}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#E86F1D] cursor-pointer"
+                    >
+                      {copiedUpi ? <CheckCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedUpi ? (lang === "hi" ? "कॉपी हुआ!" : "Copied!") : (lang === "hi" ? "खाता नंबर कॉपी करें" : "Copy A/C No.")}</span>
+                    </button>
+                  </div>
+
+                  <div className="md:col-span-7 space-y-4">
+                    <div>
+                      <label htmlFor="mem-utr" className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                        {lang === "hi" ? "UTR / ट्रांज़ैक्शन रेफ़रेंस नंबर *" : "UTR / Bank Transaction Reference Number *"}
+                      </label>
+                      <input
+                        id="mem-utr"
+                        type="text"
+                        required
+                        maxLength={32}
+                        placeholder={lang === "hi" ? "12-अंकीय UTR नंबर दर्ज करें" : "Enter 12-digit UTR / Ref Number"}
+                        value={utr}
+                        onChange={(e) => {
+                          setUtr(e.target.value);
+                          setUtrError(null);
+                        }}
+                        className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] focus:ring-1 focus:ring-[#E86F1D] rounded-lg text-sm font-mono text-[#1F1712] outline-none"
+                      />
+                      {utrError && <p className="mt-1 text-xs font-semibold text-red-600">{utrError}</p>}
+                    </div>
+
+                    <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-3.5 text-xs text-[#4B5563] space-y-1">
+                      <p className="font-semibold text-[#1F1712]">
+                        {lang === "hi" ? "भुगतान के बाद पूरा फ़ॉर्म खुलेगा:" : "After submitting UTR, the Full Form will unlock:"}
+                      </p>
+                      <p>
+                        {lang === "hi"
+                          ? "RTGS / NEFT / IMPS / UPI से भुगतान करके UTR नंबर डालें और 'Full Form' भरें।"
+                          : "Complete transfer via NEFT / RTGS / IMPS / UPI, enter your UTR reference, and proceed to fill the Full Form."}
+                      </p>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmittingStep}
+                      className="w-full py-4 px-6 rounded-xl bg-[#E86F1D] hover:bg-[#D45A0E] disabled:opacity-60 text-white font-bold text-sm sm:text-base uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer text-center"
+                    >
+                      {isSubmittingStep
+                        ? (lang === "hi" ? "सत्यापित हो रहा है..." : "Saving Payment...")
+                        : (lang === "hi" ? "भुगतान कन्फ़र्म करें और पूरा फ़ॉर्म खोलें →" : "Confirm Payment & Open Full Form →")}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            {/* STEP 3: FULL FORM — FILL THE FULL FORM */}
+            {step === 3 && (
+              <form onSubmit={handleFormSubmit} noValidate className="space-y-8">
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex items-center gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <span>
+                    {lang === "hi"
+                      ? `भुगतान विवरण दर्ज (UTR: ${utr}) — अब कृपया पूरा फ़ॉर्म भरें (Full Form):`
+                      : `Payment recorded (UTR: ${utr}) — Now Fill the Full Form below:`}
+                  </span>
+                </div>
 
               {/* SECTION 1: PERSONAL DETAILS */}
               <div className="space-y-5 pt-4 border-t border-[#F3F4F6]">
@@ -989,18 +1346,47 @@ export default function MembershipPage() {
                       </span>
                     </div>
 
+                    {submitError && (
+                      <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+                        {submitError}
+                      </div>
+                    )}
+
                     {/* Continue Button */}
                     <button
                       type="submit"
-                      className="w-full py-4 px-6 rounded-xl bg-[#E86F1D] hover:bg-[#D45A0E] text-white font-bold text-sm sm:text-base uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer text-center"
+                      disabled={isSubmittingStep}
+                      className="w-full py-4 px-6 rounded-xl bg-[#E86F1D] hover:bg-[#D45A0E] disabled:opacity-60 text-white font-bold text-sm sm:text-base uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer text-center"
                     >
-                      {lang === "hi" ? "व्हाट्सऐप पर जानकारी लें — " : "ENQUIRE ON WHATSAPP — "}
-                      {lang === "hi" ? "एसकेएसएम" : "SKSM"}
+                      {isSubmittingStep
+                        ? (lang === "hi" ? "फ़ॉर्म सबमिट हो रहा है..." : "Submitting Full Form...")
+                        : (lang === "hi" ? "पूरा फ़ॉर्म सबमिट करें — " : "SUBMIT FULL FORM — SKSM")}
                     </button>
                   </div>
                 </div>
               </div>
             </form>
+            )}
+
+            {/* STEP 4: SUCCESS CONFIRMATION */}
+            {step === 4 && (
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 text-center space-y-4">
+                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1712]">
+                  {lang === "hi" ? "सदस्यता आवेदन सफलतापूर्वक प्राप्त हुआ!" : "Membership Application Received!"}
+                </h3>
+                <p className="text-sm text-[#374151] max-w-lg mx-auto">
+                  {lang === "hi"
+                    ? `जय श्री कृष्ण ${formData.fullName}! आपका पूरा फ़ॉर्म और UTR (${utr}) सिस्टम में दर्ज हो गया है। कन्फ़र्मेशन ईमेल ${formData.email} पर भेजा जा रहा है।`
+                    : `Jai Shri Krishna ${formData.fullName}! Your Full Form and UTR (${utr}) have been saved. Confirmation email is sent to ${formData.email}.`}
+                </p>
+                {completedMemberId && (
+                  <p className="text-xs font-mono font-bold text-emerald-800 bg-white inline-block px-3 py-1.5 rounded-lg border border-emerald-200">
+                    Reference ID: {completedMemberId}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>

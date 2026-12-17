@@ -21,6 +21,7 @@ import {
 import { useApp } from "@/context/AppContext";
 import { cachedFetch } from "@/lib/client-cache";
 import EventDetailsModal, { EventItem } from "@/components/EventDetailsModal";
+import BrajMahotsavPopup from "@/components/BrajMahotsavPopup";
 import GallerySection from "@/components/gallery/GallerySection";
 import MemberCarousel from "@/components/MemberCarousel";
 import CountUp from "@/components/CountUp";
@@ -114,7 +115,8 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-hidden">
+      <BrajMahotsavPopup />
       {/* FULL-WIDTH HERO BANNER (ORIGINAL BANNER, ZERO WALL OVERLAYS, BOTTOM ACTION BAR) */}
       <section className="relative w-full overflow-hidden border-b border-[#E7D8C8]">
         {/* ============================================================ */}

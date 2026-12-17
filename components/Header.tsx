@@ -75,19 +75,22 @@ export default function Header() {
     };
   }, [lenis]);
 
-  // Navigation Links including dedicated Gallery page
+  // Navigation Links including dedicated Events, Membership & Gallery pages
   const navLinks = [
     { href: "/", label: lang === "hi" ? "मुख्य पृष्ठ" : "Home" },
     { href: "/about", label: lang === "hi" ? "परिचय" : "About" },
     { href: "/initiatives", label: lang === "hi" ? "सेवा कार्य" : "Initiatives" },
-    { href: "/gallery", label: lang === "hi" ? "झलकियाँ" : "Gallery" },
-    { href: "/founder", label: lang === "hi" ? "नेतृत्व" : "Leadership" },
+    { href: "/events", label: lang === "hi" ? "कार्यक्रम" : "Events" },
+    { href: "/gallery", label: lang === "hi" ? "गैलरी" : "Gallery" },
     { href: "/membership", label: lang === "hi" ? "सदस्यता" : "Membership" },
+    { href: "/founder", label: lang === "hi" ? "नेतृत्व" : "Leadership" },
     { href: "/books", label: lang === "hi" ? "पुस्तकें" : "Books" },
     { href: "/contact", label: lang === "hi" ? "संपर्क" : "Contact" },
   ];
 
-  const primaryLinks = navLinks.filter((link) => ["/", "/about", "/initiatives", "/gallery", "/contact"].includes(link.href));
+  const primaryLinks = navLinks.filter((link) =>
+    ["/", "/about", "/initiatives", "/events", "/gallery", "/membership", "/contact"].includes(link.href)
+  );
 
   return (
     <>
@@ -158,25 +161,27 @@ export default function Header() {
             {/* Cart Icon */}
 
 
-            {/* Account Icon (Instant 0ms render, no layout shift or delayed pop-in) */}
+            {/* Members Login / Account Button */}
             {user ? (
               <Link
                 href="/account"
-                className="relative p-1.5 xl:p-2 text-[#E86F1D] hover:text-[#D25E12] rounded-lg xl:rounded-xl border border-[#B8893E] bg-[#FBF2E7] hover:bg-[#E7D8C8]/60 transition-colors min-h-[36px] min-w-[36px] xl:min-h-[42px] xl:min-w-[42px] flex items-center justify-center shrink-0 cursor-pointer"
+                className="relative px-2.5 xl:px-3 py-1.5 text-[#E86F1D] hover:text-[#D25E12] rounded-lg xl:rounded-xl border border-[#B8893E] bg-[#FBF2E7] hover:bg-[#E7D8C8]/60 transition-colors min-h-[36px] xl:min-h-[42px] flex items-center justify-center gap-1.5 shrink-0 cursor-pointer text-[11px] xl:text-xs font-bold"
                 aria-label="My Account & Orders"
                 title={`Signed in as ${user.name}`}
               >
-                <User className="w-4 h-4 xl:w-5 xl:h-5" />
+                <User className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+                <span className="hidden xl:inline max-w-[90px] truncate">{user.name.split(" ")[0]}</span>
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => openAuthModal()}
-                className="flex p-1.5 xl:p-2 text-[#2B201A] hover:text-[#E86F1D] rounded-lg xl:rounded-xl border border-[#E7D8C8] hover:bg-[#FBF2E7] transition-colors min-h-[36px] min-w-[36px] xl:min-h-[42px] xl:min-w-[42px] items-center justify-center shrink-0 cursor-pointer"
-                aria-label={lang === "hi" ? "साइन इन करें" : "Sign in"}
-                title={lang === "hi" ? "साइन इन करें" : "Sign in"}
+                className="flex px-2.5 xl:px-3 py-1.5 text-[#2B201A] hover:text-[#E86F1D] rounded-lg xl:rounded-xl border border-[#E7D8C8] hover:bg-[#FBF2E7] transition-colors min-h-[36px] xl:min-h-[42px] items-center justify-center gap-1.5 shrink-0 cursor-pointer text-[11px] xl:text-xs font-bold whitespace-nowrap"
+                aria-label={lang === "hi" ? "सदस्य लॉगिन" : "Members Login"}
+                title={lang === "hi" ? "सदस्य लॉगिन" : "Members Login"}
               >
-                <User className="w-4 h-4 xl:w-5 xl:h-5" />
+                <User className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#B8893E]" />
+                <span>{lang === "hi" ? "सदस्य लॉगिन" : "Members Login"}</span>
               </button>
             )}
 
