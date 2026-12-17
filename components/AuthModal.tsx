@@ -119,12 +119,12 @@ export default function AuthModal() {
                   className="object-contain p-0.5"
                 />
               </div>
-              <div className="flex flex-col shrink-0 min-w-0 pr-1">
-                <span className="font-editorial text-xs sm:text-sm font-bold tracking-tight text-[#2B201A] leading-tight whitespace-nowrap">
-                  SHRI KRISHNAM
+              <div className="inline-flex flex-col w-fit shrink-0 min-w-0 pr-1">
+                <span className="font-editorial text-[10px] sm:text-[11px] font-bold tracking-[0.04em] text-[#E86F1D] leading-tight uppercase whitespace-nowrap">
+                  SHRI KRISHNAM SHARNAM
                 </span>
-                <span className="text-[7.5px] sm:text-[8px] font-semibold tracking-wider text-[#B8893E] uppercase whitespace-nowrap">
-                  SHARNAM MAMAH FOUNDATION
+                <span className="font-editorial text-[10px] sm:text-[11px] font-bold tracking-[0.21em] text-[#E86F1D] leading-tight uppercase whitespace-nowrap">
+                  MAMAH FOUNDATION
                 </span>
               </div>
             </div>

@@ -29,12 +29,20 @@ export default function Footer() {
                   className="object-contain"
                 />
               </div>
-              <div className="flex flex-col justify-center">
-                <h3 className="font-editorial text-lg xl:text-xl font-bold text-[#2B201A] leading-tight">
-                  {lang === "hi" ? "श्री कृष्ण" : "SHRI KRISHNAM"}
+              <div className="inline-flex flex-col w-fit min-w-0 justify-center">
+                <h3
+                  className={`font-editorial text-sm sm:text-base xl:text-lg font-bold text-[#E86F1D] leading-tight whitespace-nowrap ${
+                    lang === "hi" ? "tracking-[0.03em]" : "tracking-[0.04em] uppercase"
+                  }`}
+                >
+                  {lang === "hi" ? "श्री कृष्ण शरणम्" : "SHRI KRISHNAM SHARNAM"}
                 </h3>
-                <p className="text-[10.5px] xl:text-[11.5px] font-extrabold tracking-[0.14em] text-[#B8893E] uppercase">
-                  {lang === "hi" ? "शरणम् ममः फाउंडेशन" : "SHARNAM MAMAH FOUNDATION"}
+                <p
+                  className={`font-editorial text-sm sm:text-base xl:text-lg font-bold text-[#E86F1D] leading-tight whitespace-nowrap ${
+                    lang === "hi" ? "tracking-[0.17em]" : "tracking-[0.21em] uppercase"
+                  }`}
+                >
+                  {lang === "hi" ? "ममः फाउंडेशन" : "MAMAH FOUNDATION"}
                 </p>
               </div>
             </div>

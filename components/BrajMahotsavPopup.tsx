@@ -6,32 +6,17 @@ import Link from "next/link";
 import { X, Calendar, MapPin, Heart, ArrowRight } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
-const SESSION_KEY = "sksm_braj_mahotsav_popup_seen";
-
 export default function BrajMahotsavPopup() {
   const { lang, openDonateModal } = useApp();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const seen = sessionStorage.getItem(SESSION_KEY);
-      if (!seen) {
-        const timer = setTimeout(() => setOpen(true), 450);
-        return () => clearTimeout(timer);
-      }
-    } catch {
-      const timer = setTimeout(() => setOpen(true), 450);
-      return () => clearTimeout(timer);
-    }
+    const timer = setTimeout(() => setOpen(true), 350);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleClose = () => {
     setOpen(false);
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // ignore storage errors
-    }
   };
 
   if (!open) return null;
@@ -62,18 +47,19 @@ export default function BrajMahotsavPopup() {
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-0">
-          {/* Left Creative Visual */}
-          <div className="md:col-span-5 relative min-h-[220px] sm:min-h-[260px] md:min-h-full bg-[#2B170A] overflow-hidden">
-            <Image
-              src="/images/krishna.jpg"
-              alt="Braj Mahotsav - Shri Krishnam Sharnam Mamah Foundation"
-              fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover object-center"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1F1208]/90 via-transparent to-[#1F1208]/30" />
-            <div className="absolute bottom-3 left-3 right-3 text-center">
+          {/* Left Creative Visual (Foundation Logo) */}
+          <div className="md:col-span-5 relative min-h-[220px] sm:min-h-[260px] md:min-h-full bg-gradient-to-br from-[#FFF5E6] via-[#FDE6C4] to-[#F7D7A8] border-b md:border-b-0 md:border-r border-[#D4A359]/40 flex flex-col items-center justify-center p-6 overflow-hidden">
+            <div className="relative w-44 h-44 sm:w-52 sm:h-52">
+              <Image
+                src="/sksm/logo.svg"
+                alt="Shri Krishnam Sharnam Mamah Foundation Logo"
+                fill
+                sizes="(max-width: 768px) 208px, 220px"
+                className="object-contain drop-shadow-md"
+                priority
+              />
+            </div>
+            <div className="mt-4 text-center">
               <span className="inline-block px-3 py-1 rounded-full bg-[#E86F1D] text-white text-[10px] font-extrabold uppercase tracking-widest shadow">
                 {lang === "hi" ? "कला • संस्कृति • भक्ति" : "Art • Culture • Devotion"}
               </span>

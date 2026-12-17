@@ -6,9 +6,7 @@ import {
   HeartHandshake,
   Images,
   Calendar,
-  Package,
   Users,
-  UserRound,
   Loader2,
 } from "lucide-react";
 import { useAdminNavigation } from "./AdminNavigationContext";
@@ -24,7 +22,6 @@ export default function AdminNav() {
   const isDonations =
     effectivePath === "/admin" || effectivePath.startsWith("/admin/donations");
   const isMembers = effectivePath.startsWith("/admin/members");
-  const isOrders = effectivePath.startsWith("/admin/orders");
   const isEvents = effectivePath.startsWith("/admin/events");
   const isGallery = effectivePath.startsWith("/admin/gallery");
 
@@ -36,22 +33,10 @@ export default function AdminNav() {
       icon: HeartHandshake,
     },
     {
-      href: "/admin/users",
-      label: "Users",
-      active: effectivePath.startsWith("/admin/users"),
-      icon: UserRound,
-    },
-    {
       href: "/admin/members",
       label: "Members",
       active: isMembers,
       icon: Users,
-    },
-    {
-      href: "/admin/orders",
-      label: "Book Orders",
-      active: isOrders,
-      icon: Package,
     },
     {
       href: "/admin/events",

@@ -16,23 +16,24 @@ function BrandWordmark({
 }: {
   isHindi: boolean;
   titleClassName: string;
-  subtitleClassName: string;
+  subtitleClassName?: string;
 }) {
+  const sharedClass = `block font-editorial font-bold text-[#E86F1D] leading-tight ${titleClassName}`;
   return (
-    <div className="flex flex-col min-w-0 justify-center">
+    <div className="inline-flex flex-col w-fit min-w-0 justify-center">
       <span
-        className={`font-editorial font-bold text-[#2B201A] leading-tight ${
-          isHindi ? "tracking-normal" : "tracking-tight"
-        } ${titleClassName}`}
+        className={`${sharedClass} ${
+          isHindi ? "tracking-[0.03em]" : "tracking-[0.04em] uppercase"
+        }`}
       >
-        {isHindi ? "श्री कृष्ण" : "SHRI KRISHNAM"}
+        {isHindi ? "श्री कृष्ण शरणम्" : "SHRI KRISHNAM SHARNAM"}
       </span>
       <span
-        className={`font-extrabold text-[#B8893E] ${
-          isHindi ? "tracking-normal" : "uppercase"
-        } ${subtitleClassName}`}
+        className={`${sharedClass} ${
+          isHindi ? "tracking-[0.17em]" : "tracking-[0.21em] uppercase"
+        } ${subtitleClassName ?? ""}`}
       >
-        {isHindi ? "शरणम् ममः फाउंडेशन" : "SHARNAM MAMAH FOUNDATION"}
+        {isHindi ? "ममः फाउंडेशन" : "MAMAH FOUNDATION"}
       </span>
     </div>
   );
@@ -119,10 +120,7 @@ export default function Header() {
             </div>
             <BrandWordmark
               isHindi={lang === "hi"}
-              titleClassName="text-[13px] lg:text-[14px] xl:text-[17px] 2xl:text-xl group-hover:text-[#E86F1D] transition-colors whitespace-nowrap"
-              subtitleClassName={`text-[8px] lg:text-[8.5px] xl:text-[10.5px] 2xl:text-xs whitespace-nowrap ${
-                lang === "hi" ? "" : "tracking-[0.12em] xl:tracking-[0.14em]"
-              }`}
+              titleClassName="text-[12px] lg:text-[13px] xl:text-[15px] 2xl:text-[17px] group-hover:text-[#D25E12] transition-colors whitespace-nowrap"
             />
           </Link>
 
@@ -212,10 +210,7 @@ export default function Header() {
             </div>
             <BrandWordmark
               isHindi={lang === "hi"}
-              titleClassName="text-[11px] sm:text-base truncate"
-              subtitleClassName={`text-[7px] sm:text-[9.5px] truncate ${
-                lang === "hi" ? "" : "tracking-[0.04em] sm:tracking-[0.12em]"
-              }`}
+              titleClassName="text-[10.5px] sm:text-sm truncate"
             />
           </Link>
 
@@ -304,9 +299,6 @@ export default function Header() {
                   <BrandWordmark
                     isHindi={lang === "hi"}
                     titleClassName="text-xs sm:text-sm whitespace-nowrap"
-                    subtitleClassName={`text-[8px] sm:text-[8.5px] whitespace-nowrap ${
-                      lang === "hi" ? "" : "tracking-[0.1em]"
-                    }`}
                   />
                 </div>
 
