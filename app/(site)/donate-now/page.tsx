@@ -1,2 +1,5 @@
 import { redirect } from "next/navigation";
-export default function Page() { redirect("/donate"); }
+
+export default function DonateNowRedirectPage() {
+  redirect("/membership");
+}

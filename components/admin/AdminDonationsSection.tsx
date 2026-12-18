@@ -9,7 +9,6 @@ import { STATUS_LABELS } from "@/lib/admin-format";
 import type { DonationStatus, DonationType } from "@prisma/client";
 
 const TYPES = [
-  { value: "DONATION", label: "Donations" },
   { value: "MEMBERSHIP", label: "Memberships" },
   { value: "EVENT", label: "Events" },
 ] as const;
@@ -187,7 +186,7 @@ export default function AdminDonationsSection({
   return (
     <section className="space-y-4">
       {/* ------------------------------------------------------------- */}
-      {/* ROW 1: TYPE FILTER PILLS (Everything, Donations, Memberships, Events) */}
+      {/* ROW 1: TYPE FILTER PILLS (Everything, Memberships, Events) */}
       {/* ------------------------------------------------------------- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <nav

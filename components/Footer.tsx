@@ -52,13 +52,13 @@ export default function Footer() {
                 : "Guided by the timeless wisdom of the Bhagavad Gita, Shri Krishnam Sharnam Mamah Foundation works to uplift lives through spiritual education, community service, and compassionate action."}
             </p>
             <div className="pt-2">
-              <button
-                onClick={() => openDonateModal("General Donation")}
+              <Link
+                href="/membership"
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#E86F1D] hover:bg-[#D25E12] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-warm-sm transition-all"
               >
                 <Heart className="w-4 h-4 fill-current text-white" />
-                <span>{lang === "hi" ? "सेवा का समर्थन करें" : "Support Our Seva"}</span>
-              </button>
+                <span>{lang === "hi" ? "सदस्यता लें" : "Join Membership"}</span>
+              </Link>
             </div>
           </div>
 
@@ -113,8 +113,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/donate" className="hover:text-[#E86F1D] transition-colors">
-                  {lang === "hi" ? "दान एवं सेवा" : "Donate & Seva"}
+                <Link href="/events" className="hover:text-[#E86F1D] transition-colors">
+                  {lang === "hi" ? "कार्यक्रम एवं पास" : "Events & Passes"}
                 </Link>
               </li>
               <li>

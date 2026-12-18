@@ -8,7 +8,7 @@ export const PRESET_AMOUNTS = [499, 999, 2100, 5100, 11000];
 // and `color` on the certificate.
 export const MEMBERSHIP_PLANS = [
   {
-    id: "silver", name: "Seva Membership", price: 101000, title: "Seva Trustee", term: "lifetime", color: "#B4531A",
+    id: "silver", name: "Membership", price: 101000, title: "Member", term: "lifetime", color: "#B4531A",
     period: "one-time",
     description: "Dedicated foundational membership supporting Shri Banke Bihari Temple & Gau-Seva.",
     badge: "₹1,01,000 TIER",
@@ -20,24 +20,24 @@ export const MEMBERSHIP_PLANS = [
     ],
   },
   {
-    id: "gold", name: "Patron Membership", price: 501000, title: "Patron Member", term: "lifetime", color: "#A8721C",
+    id: "gold", name: "Trustee Membership", price: 501000, title: "Trustee Member", term: "lifetime", color: "#A8721C",
     period: "one-time",
-    description: "Patron partnership empowering Chikitsa Sansthan, Gurukul & cultural initiatives.",
+    description: "Trustee partnership empowering Chikitsa Sansthan, Gurukul & cultural initiatives.",
     badge: "₹5,01,000 TIER",
     benefits: [
-      "All ₹1,01,000 Seva Membership Benefits",
+      "All ₹1,01,000 Membership Benefits",
       "Sponsorship of Medical & Rural Welfare Camps",
-      "Special Recognition on Trust Patron Roll",
+      "Special Recognition on Trust Trustee Roll",
       "VIP Seating & Stage Felicitation at Mahotsav",
     ],
   },
   {
-    id: "platinum", name: "Maha Patron Membership", price: 1100000, title: "Maha Patron", term: "lifetime", color: "#2B3545",
+    id: "platinum", name: "Sanrakshak (VVIP)", price: 1100000, title: "Sanrakshak (VVIP)", term: "lifetime", color: "#2B3545",
     period: "one-time",
-    description: "Highest patron stewardship for Shri Banke Bihari Temple construction & community campus.",
+    description: "Highest Sanrakshak stewardship for Shri Banke Bihari Temple construction & community campus.",
     badge: "₹11,00,000 TIER",
     benefits: [
-      "Lifetime Maha Patron Honor & Framed Scroll",
+      "Lifetime Sanrakshak (VVIP) Honor & Framed Scroll",
       "Permanent Name Inscription at Temple Campus",
       "VIP Family Hospitality at Braj Mahotsav",
       "Direct Advisory Updates from Trust Board",

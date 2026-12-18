@@ -105,4 +105,11 @@ export const GALLERY = [
   ["event-60.jpg", "Family felicitation on stage", "मंच पर परिवार का सम्मान"],
   ["event-62.jpg", "Honouring contributor with certificate", "सहयोगी को प्रशस्ति पत्र भेंट"],
   ["event-63.jpg", "Senior guest felicitation on stage", "मंच पर वरिष्ठ अतिथि का सम्मान"],
+  ["meeting-01.jpg", "SKSM Foundation Core Committee Meeting", "एसकेएसएम फाउंडेशन कोर समिति बैठक"],
+  ["meeting-02.jpg", "SKSM Meeting & Planning Discussion", "एसकेएसएम बैठक एवं योजना चर्चा"],
+  ["meeting-03.jpg", "SKSM Leadership Addressing the Meeting", "एसकेएसएम बैठक में नेतृत्व संबोधन"],
+  ["meeting-04.jpg", "Keynote Address at SKSM Meeting", "एसकेएसएम बैठक में मुख्य संबोधन"],
+  ["meeting-05.jpg", "SKSM Members & Trustee Meeting", "एसकेएसएम सदस्य एवं ट्रस्टी बैठक"],
+  ["meeting-06.jpg", "Shri Krishna Memento at SKSM Meeting", "एसकेएसएम बैठक में श्री कृष्ण स्मृति चिह्न भेंट"],
+  ["meeting-07.jpg", "Felicitation Ceremony at SKSM Meeting", "एसकेएसएम बैठक में सम्मान समारोह"],
 ] as const;

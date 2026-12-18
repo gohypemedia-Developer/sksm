@@ -28,7 +28,7 @@ export default function AdminNav() {
   const links = [
     {
       href: "/admin",
-      label: "Donations",
+      label: "Event & Mem. Passes",
       active: isDonations,
       icon: HeartHandshake,
     },

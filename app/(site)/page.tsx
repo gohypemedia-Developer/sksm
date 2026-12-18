@@ -146,13 +146,13 @@ export default function HomePage() {
             >
               <span>{lang === "hi" ? "सेवा कार्य देखें" : "Explore Initiatives"}</span>
             </Link>
-            <button
-              onClick={() => openDonateModal("General Donation")}
+            <Link
+              href="/membership"
               className="px-5 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#2B201A] font-bold text-xs uppercase tracking-wider transition-all border border-[#E7D8C8] shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer backdrop-blur-xs"
             >
               <Heart className="w-3.5 h-3.5 text-[#E86F1D] fill-current" />
-              <span>{lang === "hi" ? "सहयोग करें" : "Support Seva"}</span>
-            </button>
+              <span>{lang === "hi" ? "सदस्यता लें" : "Join Membership"}</span>
+            </Link>
           </div>
         </div>
 
@@ -180,13 +180,13 @@ export default function HomePage() {
             >
               {lang === "hi" ? "सेवा कार्य" : "Initiatives"}
             </Link>
-            <button
-              onClick={() => openDonateModal("General Donation")}
+            <Link
+              href="/membership"
               className="flex-1 max-w-[140px] py-2 px-3 rounded-lg bg-white/95 text-[#2B201A] font-bold text-xs uppercase tracking-wider text-center shadow-lg flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform border border-[#E7D8C8]"
             >
               <Heart className="w-3 h-3 text-[#E86F1D] fill-current" />
-              <span>{lang === "hi" ? "सहयोग करें" : "Donate"}</span>
-            </button>
+              <span>{lang === "hi" ? "सदस्यता" : "Membership"}</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -530,20 +530,19 @@ export default function HomePage() {
               />
             </StaggerItem>
 
-            {/* 4. Support Us */}
+            {/* 4. Events & Passes */}
             <StaggerItem className="h-full">
               <ParallaxPillarCard
                 imageSrc="/images/card-seva-rect.webp"
-                imageAlt="Support Us"
-                title={lang === "hi" ? "सहयोग करें" : "Support Us"}
+                imageAlt="Events and Passes"
+                title={lang === "hi" ? "आयोजन एवं पास" : "Events & Passes"}
                 description={
                   lang === "hi"
-                    ? "आपका सहयोग श्रीकृष्ण भक्ति, ब्रज संस्कृति, समाज सेवा और श्री बांके बिहारी मंदिर के संकल्प को सशक्त बनाता है।"
-                    : "Your contribution supports Krishna bhakti, Braj culture, community seva and the Shri Banke Bihari temple vision."
+                    ? "ब्रज महोत्सव, भजन-कीर्तन और आध्यात्मिक आयोजनों में सहभागिता के लिए अपना आधिकारिक प्रवेश पास प्राप्त करें।"
+                    : "Participate in Braj Mahotsav, Bhajan-Kirtan & spiritual gatherings and get your official entry pass."
                 }
-                buttonText={lang === "hi" ? "सहयोग राशि दान करें" : "Support Our Seva"}
-                isDonateButton={true}
-                onClick={() => openDonateModal("General Donation")}
+                buttonText={lang === "hi" ? "आयोजन देखें" : "Explore Events"}
+                href="/events"
               />
             </StaggerItem>
           </StaggerContainer>

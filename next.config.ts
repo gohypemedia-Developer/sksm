@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Dev only: lets a phone on the same Wi-Fi open the dev server via this PC's LAN IP.
   allowedDevOrigins: ["192.168.0.3"],
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion", "recharts", "date-fns", "@base-ui/react"],
+  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",

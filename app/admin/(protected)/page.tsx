@@ -31,7 +31,6 @@ function getPageNumbers(current: number, total: number): (number | "…")[] {
 const PAGE_SIZE = 10;
 const STATUSES = ["PENDING_VERIFICATION", "VERIFIED", "REJECTED", "PENDING_PAYMENT", "CANCELLED"] as const;
 const TYPES = [
-  { value: "DONATION", label: "Donations" },
   { value: "MEMBERSHIP", label: "Memberships" },
   { value: "EVENT", label: "Events" },
 ] as const;
@@ -68,23 +67,15 @@ export default async function AdminDashboard({
   const q = sp.q?.trim() || undefined;
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  // Cached event titles for fast differentiation of event registrations
-  const eventTitles = await getCachedEventTitles();
+  // When filtering by EVENT, we need eventTitles first for the WHERE clause; otherwise fetch in parallel.
+  let eventTitles: string[] = type === "EVENT" ? await getCachedEventTitles() : [];
 
-  // The stats and status counts follow the Donations / Memberships / Events filter.
+  // The stats and status counts follow the Everything / Memberships / Events filter.
   let typeWhere: Prisma.DonationWhereInput = {};
   if (type === "EVENT") {
     typeWhere = {
       type: "DONATION",
       program: { in: eventTitles },
-    };
-  } else if (type === "DONATION") {
-    typeWhere = {
-      type: "DONATION",
-      OR: [
-        { program: null },
-        { program: { notIn: eventTitles } },
-      ],
     };
   } else if (type === "MEMBERSHIP") {
     typeWhere = { type: "MEMBERSHIP" };
@@ -105,7 +96,7 @@ export default async function AdminDashboard({
       : {}),
   };
 
-  const [grouped, uniqueDonors, donations, total, lastSync, reviewAlerts] = await Promise.all([
+  const [grouped, uniqueDonors, donations, total, lastSync, reviewAlerts, fetchedEventTitles] = await Promise.all([
     prisma.donation.groupBy({ by: ["status"], where: typeWhere, _sum: { amountPaise: true }, _count: { _all: true } }),
     prisma.donation.findMany({
       where: {
@@ -125,7 +116,9 @@ export default async function AdminDashboard({
     prisma.donation.count({ where }),
     lastBankSync(),
     alertsNeedingReview(),
+    type === "EVENT" ? Promise.resolve(eventTitles) : getCachedEventTitles(),
   ]);
+  eventTitles = fetchedEventTitles;
 
   const donorCount = uniqueDonors.length;
   const byStatus = (s: DonationStatus) => grouped.find((g) => g.status === s);
@@ -138,7 +131,7 @@ export default async function AdminDashboard({
       ? "memberships"
       : type === "EVENT"
       ? "event passes"
-      : "donations";
+      : "records";
 
   const stats = [
     { label: `Total ${noun}`, value: rupeesFromPaise(sum("VERIFIED") + sum("PENDING_VERIFICATION")), note: "Verified + pending verification" },
@@ -146,11 +139,9 @@ export default async function AdminDashboard({
     { label: "Pending verification", value: rupeesFromPaise(sum("PENDING_VERIFICATION")), note: `${count("PENDING_VERIFICATION")} to review`, highlight: count("PENDING_VERIFICATION") > 0 },
     {
       label:
-        type === "MEMBERSHIP"
-          ? "Verified members"
-          : type === "EVENT"
+        type === "EVENT"
           ? "Verified attendees"
-          : "Verified donors",
+          : "Verified members",
       value: donorCount.toLocaleString("en-IN"),
       note: "Unique email addresses",
     },

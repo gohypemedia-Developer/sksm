@@ -74,8 +74,8 @@ export default function BrajMahotsavPopup() {
                 <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#E86F1D]/15 border border-[#E86F1D]/30 text-[#B4531A] text-[11px] font-extrabold uppercase tracking-wider">
                   <span>
                     {lang === "hi"
-                      ? "हमारे सबसे बड़े आयोजन में पधारें — आगामी महाआयोजन"
-                      : "Kindly Enter Our Largest Event — Upcoming Largest Event"}
+                      ? "आगामी भव्य सांस्कृतिक महोत्सव • सादर आमंत्रण"
+                      : "Upcoming Grand Cultural Event • You Are Invited"}
                   </span>
                 </div>
               </div>

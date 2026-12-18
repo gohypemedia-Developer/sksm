@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "@/lib/server/auth";
 import { sendApprovedNoticeEmail, sendConfirmationEmail } from "@/lib/server/email";
@@ -30,15 +31,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ don
 
   const donation = await prisma.donation.findUniqueOrThrow({ where: { donationId } });
 
-  // If this was a membership purchase, automatically sync to Member table!
-  if (donation.type === "MEMBERSHIP") {
-    await syncDonationToMember(donation).catch((err) => {
-      console.warn("Failed to sync membership to Member table:", err);
-    });
-  }
+  // Run member sync and confirmation email in parallel; send approver notice in background.
+  const [, email] = await Promise.all([
+    donation.type === "MEMBERSHIP"
+      ? syncDonationToMember(donation).catch((err) => {
+          console.warn("Failed to sync membership to Member table:", err);
+        })
+      : Promise.resolve(),
+    sendConfirmationEmail(donation),
+  ]);
 
-  const email = await sendConfirmationEmail(donation);
-  await sendApprovedNoticeEmail(await prisma.donation.findUniqueOrThrow({ where: { donationId } }), `${admin.name} (dashboard)`);
+  after(async () => {
+    const fresh = await prisma.donation.findUnique({ where: { donationId } });
+    if (fresh) await sendApprovedNoticeEmail(fresh, `${admin.name} (dashboard)`);
+  });
 
   return Response.json(
     { success: true, status: "VERIFIED", emailStatus: email.status, emailError: email.error },

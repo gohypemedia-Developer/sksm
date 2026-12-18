@@ -148,34 +148,34 @@ export interface MemberDetailsData {
   };
 }
 
-const TIER_ORDER: MembershipTier[] = ["BASIC", "SILVER", "GOLD", "PLATINUM"];
+const TIER_ORDER: MembershipTier[] = ["SILVER", "GOLD", "PLATINUM"];
 
 const TIER_CONFIG: Record<
   MembershipTier,
   { label: string; badgeCls: string; color: string }
 > = {
   FREE: {
-    label: "Free / Registered",
+    label: "Registered",
     badgeCls: "bg-stone-100 text-stone-700 border-stone-300 font-medium",
     color: "#6B7280",
   },
   BASIC: {
-    label: "Basic Member",
+    label: "Membership",
     badgeCls: "bg-orange-50 text-[#B4531A] border-[#B4531A]/30 font-medium",
     color: "#B4531A",
   },
   SILVER: {
-    label: "Silver Member",
-    badgeCls: "bg-slate-100 text-[#475569] border-[#475569]/30 font-medium",
-    color: "#5F6B7D",
+    label: "Membership (₹1,01,000)",
+    badgeCls: "bg-orange-50 text-[#B4531A] border-[#B4531A]/30 font-semibold",
+    color: "#B4531A",
   },
   GOLD: {
-    label: "Gold Member",
+    label: "Trustee Membership (₹5,01,000)",
     badgeCls: "bg-amber-50 text-[#A8721C] border-[#A8721C]/40 font-bold",
     color: "#A8721C",
   },
   PLATINUM: {
-    label: "Platinum Patron",
+    label: "Sanrakshak (VVIP) (₹11,00,000)",
     badgeCls: "bg-purple-50 text-[#6B21A8] border-[#6B21A8]/40 font-bold shadow-xs",
     color: "#6B21A8",
   },
@@ -468,41 +468,32 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
       </div>
 
       {/* Tier Summary Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
         <div className="bg-white p-4 rounded-xl border border-[#E7D8C8] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#B4531A] uppercase tracking-wider">Basic</span>
+            <span className="text-xs font-bold text-[#B4531A] uppercase tracking-wider">Membership</span>
             <Shield className="w-4 h-4 text-[#B4531A]" />
           </div>
-          <p className="text-2xl font-black text-[#2B201A] mt-2">{countByTier.BASIC}</p>
-          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹1,100 / yr tier</p>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-[#E7D8C8] shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#475569] uppercase tracking-wider">Silver</span>
-            <Award className="w-4 h-4 text-[#475569]" />
-          </div>
           <p className="text-2xl font-black text-[#2B201A] mt-2">{countByTier.SILVER}</p>
-          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹5,100 / yr tier</p>
+          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹1,01,000 • Lifetime</p>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-[#E7D8C8] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#A8721C] uppercase tracking-wider">Gold</span>
+            <span className="text-xs font-bold text-[#A8721C] uppercase tracking-wider">Trustee Membership</span>
             <Medal className="w-4 h-4 text-[#A8721C]" />
           </div>
           <p className="text-2xl font-black text-[#2B201A] mt-2">{countByTier.GOLD}</p>
-          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹11,000 / yr tier</p>
+          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹5,01,000 • Lifetime</p>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-[#E7D8C8] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6B21A8] uppercase tracking-wider">Platinum</span>
+            <span className="text-xs font-bold text-[#6B21A8] uppercase tracking-wider">Sanrakshak (VVIP)</span>
             <Crown className="w-4 h-4 text-[#6B21A8]" />
           </div>
           <p className="text-2xl font-black text-[#2B201A] mt-2">{countByTier.PLATINUM}</p>
-          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">Lifetime Patron tier</p>
+          <p className="text-[11px] text-[#2B201A]/60 mt-0.5">₹11,00,000 • Lifetime</p>
         </div>
       </div>
 
@@ -522,17 +513,22 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
 
         {/* Tier Filter Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth pb-1 sm:pb-0">
-          {(["ALL", "BASIC", "SILVER", "GOLD", "PLATINUM"] as const).map((t) => (
+          {([
+            { id: "ALL", label: `All (${members.length})` },
+            { id: "SILVER", label: "Membership" },
+            { id: "GOLD", label: "Trustee" },
+            { id: "PLATINUM", label: "Sanrakshak (VVIP)" },
+          ] as const).map((t) => (
             <button
-              key={t}
-              onClick={() => setTierFilter(t)}
+              key={t.id}
+              onClick={() => setTierFilter(t.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shrink-0 cursor-pointer ${
-                tierFilter === t
+                tierFilter === t.id
                   ? "bg-[#2B201A] text-white"
                   : "bg-[#FAF6F0] text-[#2B201A]/70 hover:bg-[#FBF2E7] hover:text-[#2B201A]"
               }`}
             >
-              {t === "ALL" ? `All (${members.length})` : t}
+              {t.label}
             </button>
           ))}
         </div>
@@ -659,10 +655,9 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
                             }`}
                             title="Directly select membership tier"
                           >
-                            <option value="BASIC">Basic Member</option>
-                            <option value="SILVER">Silver Member</option>
-                            <option value="GOLD">Gold Member</option>
-                            <option value="PLATINUM">Platinum Patron</option>
+                            <option value="SILVER">Membership (₹1,01,000)</option>
+                            <option value="GOLD">Trustee Membership (₹5,01,000)</option>
+                            <option value="PLATINUM">Sanrakshak (VVIP) (₹11,00,000)</option>
                           </select>
 
                           {/* Quick Upgrade & Downgrade icon buttons */}
@@ -706,9 +701,31 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
                         </div>
                       </td>
 
-                      {/* View Details, Edit & Remove Actions */}
-                      <td className="py-3 px-4 sm:px-5 text-right w-28">
+                      {/* View Details, Form PDF, Edit & Remove Actions */}
+                      <td className="py-3 px-4 sm:px-5 text-right w-40">
                         <div className="flex items-center justify-end gap-1">
+                          {/* View Filled SKSM Form PDF */}
+                          <a
+                            href={`/api/admin/members/${member.id}/form-pdf`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-1.5 rounded-lg text-[#2B201A]/70 hover:text-[#E86F1D] hover:bg-[#FAF3EA] transition-colors cursor-pointer"
+                            title="View Filled Membership Form (PDF)"
+                          >
+                            <FileText className="w-4 h-4" />
+                          </a>
+
+                          {/* Download Filled SKSM Form PDF */}
+                          <a
+                            href={`/api/admin/members/${member.id}/form-pdf?download=1`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-1.5 rounded-lg text-[#2B201A]/70 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                            title="Download Filled Membership Form (PDF)"
+                          >
+                            <Download className="w-4 h-4" />
+                          </a>
+
                           {/* View Full History & Details */}
                           <button
                             type="button"
@@ -1072,6 +1089,35 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
 
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+              {/* Filled Membership Form PDF Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFF8F2] border border-[#E86F1D]/30 rounded-2xl px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <FileText className="w-5 h-5 text-[#E86F1D] shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-[#2B201A]">SKSM Membership Form (PDF)</p>
+                    <p className="text-[11px] text-[#2B201A]/70">View or download the member&apos;s filled application form</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/admin/members/${viewingMember.id}/form-pdf`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E86F1D] hover:bg-[#D25E12] text-white text-xs font-bold transition-colors"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View Form</span>
+                  </a>
+                  <a
+                    href={`/api/admin/members/${viewingMember.id}/form-pdf?download=1`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2B201A] hover:bg-[#1a130f] text-white text-xs font-bold transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download PDF</span>
+                  </a>
+                </div>
+              </div>
+
               {/* Member Contact & Location Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-[#FAF6F0]/60 p-3.5 rounded-2xl border border-[#E7D8C8]">
                 <div className="flex items-center gap-2 min-w-0 text-xs text-[#2B201A]">

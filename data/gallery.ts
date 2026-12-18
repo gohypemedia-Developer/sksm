@@ -29,6 +29,14 @@ export interface GalleryItem {
 }
 
 export const galleryData: GalleryItem[] = GALLERY.map(([file, title, titleHi], index) => ({
-  id: `sksm-${index + 1}`, type: "photo", title, titleHi,
-  src: asset(file), thumbnail: asset(file), alt: title, displayOrder: index + 1,
+  id: `sksm-${index + 1}`,
+  type: "photo",
+  title,
+  titleHi,
+  event: file.startsWith("meeting-") ? "SKSM Meeting" : undefined,
+  eventHi: file.startsWith("meeting-") ? "एसकेएसएम बैठक" : undefined,
+  src: asset(file),
+  thumbnail: asset(file),
+  alt: title,
+  displayOrder: index + 1,
 }));

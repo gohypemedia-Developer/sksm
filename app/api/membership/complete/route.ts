@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { findPlan, formatINR } from "@/lib/donation-config";
 import { FOUNDATION } from "@/lib/site-content";
@@ -31,6 +31,7 @@ const completeSchema = z.object({
   bankName: z.string().trim().max(120).optional().default(""),
   bankBranch: z.string().trim().max(120).optional().default(""),
   paymentDate: z.string().trim().max(30).optional().default(""),
+  photoPreview: z.string().max(400_000).optional().default(""),
 });
 
 async function trySendMembershipEmails(data: z.infer<typeof completeSchema>, planName: string, price: number) {
@@ -117,48 +118,90 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Selected membership plan not found." }, { status: 400 });
   }
 
-  let userId: string | null = null;
-  try {
-    const { getCurrentUser } = await import("@/lib/server/user-auth");
-    const user = await getCurrentUser();
-    userId = user?.id ?? null;
-  } catch {
-    userId = null;
-  }
   const tier = plan.id.toUpperCase(); // SILVER, GOLD, PLATINUM
 
-  const addressParts = [
-    data.address,
-    data.spouseName ? `Spouse: ${data.spouseName}` : "",
-    data.orgName ? `Org: ${data.orgName} (${data.orgDesignation})` : "",
-    data.referenceName ? `Ref: ${data.referenceName} ${data.referenceMobile}` : "",
-    `UTR: ${data.utr}`,
-  ].filter(Boolean);
+  const formSnapshot = {
+    planId: data.planId,
+    utr: data.utr,
+    fullName: data.fullName,
+    spouseName: data.spouseName,
+    dob: data.dob,
+    marriageDate: data.marriageDate,
+    address: data.address,
+    district: data.district,
+    state: data.state,
+    pincode: data.pincode,
+    phone: data.phone,
+    telephone: data.telephone,
+    email: data.email,
+    orgName: data.orgName,
+    orgDesignation: data.orgDesignation,
+    businessAddress: data.businessAddress,
+    businessCity: data.businessCity,
+    businessState: data.businessState,
+    businessPincode: data.businessPincode,
+    businessMobile: data.businessMobile,
+    businessNature: data.businessNature,
+    referenceName: data.referenceName,
+    referenceMobile: data.referenceMobile,
+    bankName: data.bankName,
+    bankBranch: data.bankBranch,
+    paymentDate: data.paymentDate,
+  };
 
-  let memberId = `SKSM-${Date.now().toString().slice(-6)}`;
+  const year = new Date().getFullYear();
+  let memberId = `SKSM-${year}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+  let userId: string | null = null;
   try {
-    const { prisma } = await import("@/lib/server/prisma");
-    const member = await prisma.member.create({
-      data: {
-        name: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        tier,
-        status: "INACTIVE", // Pending payment verification by trust office
-        role: plan.id === "platinum" ? "Patron" : "Devotee Member",
-        address: addressParts.join(" | "),
-        city: data.district || null,
-        state: data.state || null,
-        pincode: data.pincode || null,
-        userId,
-      },
-    });
-    memberId = member.id;
+    const [{ getCurrentUser }, { prisma }] = await Promise.all([
+      import("@/lib/server/user-auth"),
+      import("@/lib/server/prisma"),
+    ]);
+
+    const [user, total] = await Promise.all([
+      getCurrentUser().catch(() => null),
+      prisma.member.count(),
+    ]);
+    userId = user?.id ?? null;
+
+    const candidate = `SKSM-${year}-${String(total + 1).padStart(4, "0")}`;
+    const createPayload = {
+      name: data.fullName,
+      email: data.email,
+      phone: data.phone,
+      tier,
+      status: "INACTIVE" as const, // Pending payment verification by trust office
+      role: plan.id === "platinum" ? "Patron" : "Devotee Member",
+      address: `SKSM_FORM::${JSON.stringify(formSnapshot)}`,
+      city: data.district || null,
+      state: data.state || null,
+      pincode: data.pincode || null,
+      photoUrl: data.photoPreview || null,
+      userId,
+    };
+
+    try {
+      const member = await prisma.member.create({
+        data: { id: candidate, ...createPayload },
+      });
+      memberId = member.id;
+    } catch {
+      // Fallback to random ID if candidate collided
+      const member = await prisma.member.create({
+        data: { id: memberId, ...createPayload },
+      });
+      memberId = member.id;
+    }
   } catch (err) {
     console.warn("[membership/complete] DB write skipped/failed:", err);
   }
 
-  await trySendMembershipEmails(data, plan.name, plan.price);
+  // Send confirmation & lead emails in the background so form submit responds immediately
+  after(() =>
+    trySendMembershipEmails(data, plan.name, plan.price).catch((err) =>
+      console.warn("[membership/complete] Background email failed:", err)
+    )
+  );
 
   return NextResponse.json({
     ok: true,

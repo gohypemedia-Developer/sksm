@@ -83,8 +83,8 @@ export default function MembershipPage() {
   const tiers = [
     {
       id: "silver",
-      name: "Seva Membership",
-      nameHi: "सेवा सदस्यता",
+      name: "Membership",
+      nameHi: "सदस्यता (Membership)",
       price: 101000,
       period: "₹1,01,000 (1 Lakh 1 Thousand)",
       periodHi: "₹1,01,000 (1 लाख 1 हज़ार)",
@@ -111,15 +111,15 @@ export default function MembershipPage() {
     },
     {
       id: "gold",
-      name: "Patron Membership",
-      nameHi: "संरक्षक सदस्यता",
+      name: "Trustee Membership",
+      nameHi: "ट्रस्टी सदस्यता (Trustee)",
       price: 501000,
       period: "₹5,01,000 (5 Lakh 1 Thousand)",
       periodHi: "₹5,01,000 (5 लाख 1 हज़ार)",
-      desc: "Patron partnership empowering Chikitsa Sansthan, Bhajan-Kirtan & rural welfare.",
-      descHi: "चिकित्सा संस्थान, भजन-कीर्तन एवं ग्राम कल्याण के लिए संरक्षक सहभागिता।",
+      desc: "Trustee partnership empowering Chikitsa Sansthan, Bhajan-Kirtan & rural welfare.",
+      descHi: "चिकित्सा संस्थान, भजन-कीर्तन एवं ग्राम कल्याण के लिए ट्रस्टी सहभागिता।",
       features: [
-        "All ₹1,01,000 Seva Membership Benefits",
+        "All ₹1,01,000 Membership Benefits",
         "Medical & Rural Welfare Camp Sponsorship",
         "VIP Seating & Stage Felicitation at Mahotsav",
       ],
@@ -139,27 +139,27 @@ export default function MembershipPage() {
     },
     {
       id: "platinum",
-      name: "Maha Patron Membership",
-      nameHi: "महा संरक्षक सदस्यता",
+      name: "Sanrakshak (VVIP)",
+      nameHi: "संरक्षक (VVIP)",
       price: 1100000,
       period: "₹11,00,000 (11 Lakh)",
       periodHi: "₹11,00,000 (11 लाख)",
-      desc: "Highest patron stewardship for Shri Banke Bihari Temple construction & campus.",
-      descHi: "श्री बांके बिहारी मंदिर निर्माण एवं परिसर सेवाओं के लिए सर्वोच्च महा-संरक्षक सहभागिता।",
+      desc: "Highest Sanrakshak stewardship for Shri Banke Bihari Temple construction & campus.",
+      descHi: "श्री बांके बिहारी मंदिर निर्माण एवं परिसर सेवाओं के लिए सर्वोच्च संरक्षक (VVIP) सहभागिता।",
       features: [
-        "Lifetime Maha Patron Honor & Framed Scroll",
+        "Lifetime Sanrakshak (VVIP) Honor & Framed Scroll",
         "Permanent Name Inscription at Temple Campus",
         "VIP Family Hospitality & Trust Advisory Updates",
       ],
       featuresHi: [
-        "आजीवन महा-संरक्षक सम्मान एवं प्रशस्ति पत्र",
+        "आजीवन संरक्षक (VVIP) सम्मान एवं प्रशस्ति पत्र",
         "मंदिर परिसर में स्थायी नाम अंकन",
         "सपरिवार विशेष आतिथ्य एवं ट्रस्ट अपडेट्स",
       ],
       highlight: false,
       cardStyle: "bg-gradient-to-b from-[#F9FAFC] via-[#F2F4F8] to-[#E5E9F0] border-2 border-[#A3AFBF] shadow-warm-sm hover:border-[#8291A5] relative",
-      badgeText: "MAHA PATRON • ₹11,00,000",
-      badgeTextHi: "महा संरक्षक • ₹11,00,000",
+      badgeText: "SANRAKSHAK (VVIP) • ₹11,00,000",
+      badgeTextHi: "संरक्षक (VVIP) • ₹11,00,000",
       badgeStyle: "bg-[#2B3545] text-white shadow-sm",
       priceColor: "text-[#242C37]",
       checkColor: "text-[#3B4856]",
@@ -181,7 +181,7 @@ export default function MembershipPage() {
     }
   };
 
-  const handleStep1Continue = async (e: React.FormEvent) => {
+  const handleStep1Continue = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
     const nameErr = validateName(formData.fullName);
@@ -200,38 +200,34 @@ export default function MembershipPage() {
       return;
     }
 
-    setIsSubmittingStep(true);
-    try {
-      const res = await fetch("/api/donations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: sanitizeName(formData.fullName),
-          email: sanitizeEmail(formData.email),
-          mobile: sanitizeMobile(formData.phone),
-          planId,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPaymentIntent({
-          donationId: data.donationId,
-          submitToken: data.submitToken,
-          upiUri: data.upiUri,
-        });
-      } else {
-        setPaymentIntent(null);
-      }
-    } catch {
-      setPaymentIntent(null);
-    } finally {
-      setIsSubmittingStep(false);
-      setStep(2);
-      document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
-    }
+    // Move immediately to Step 2 and create donation intent in the background
+    setStep(2);
+    document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
+
+    void fetch("/api/donations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: sanitizeName(formData.fullName),
+        email: sanitizeEmail(formData.email),
+        mobile: sanitizeMobile(formData.phone),
+        planId,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.donationId) {
+          setPaymentIntent({
+            donationId: data.donationId,
+            submitToken: data.submitToken,
+            upiUri: data.upiUri,
+          });
+        }
+      })
+      .catch(() => {});
   };
 
-  const handleStep2ConfirmPayment = async (e: React.FormEvent) => {
+  const handleStep2ConfirmPayment = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedUtr = utr.trim().replace(/\s+/g, "");
     if (!/^[a-zA-Z0-9]{6,32}$/.test(cleanedUtr)) {
@@ -243,31 +239,49 @@ export default function MembershipPage() {
       return;
     }
     setUtrError(null);
-    setIsSubmittingStep(true);
 
-    if (paymentIntent?.donationId && paymentIntent?.submitToken) {
-      try {
-        await fetch(`/api/donations/${encodeURIComponent(paymentIntent.donationId)}/paid`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            utr: cleanedUtr,
-            submitToken: paymentIntent.submitToken,
-          }),
-        });
-      } catch {
-        // Proceed to Full Form even if network call fails
-      }
-    }
-
-    setIsSubmittingStep(false);
+    // Move immediately to Step 3 (Full Form) and submit UTR in the background
     setStep(3);
     document.getElementById("membership-form")?.scrollIntoView({ behavior: "smooth" });
+
+    if (paymentIntent?.donationId && paymentIntent?.submitToken) {
+      void fetch(`/api/donations/${encodeURIComponent(paymentIntent.donationId)}/paid`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          utr: cleanedUtr,
+          submitToken: paymentIntent.submitToken,
+        }),
+      }).catch(() => {});
+    }
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+
+    const requiredChecks: [string, string][] = [
+      [formData.photoPreview, lang === "hi" ? "पासपोर्ट साइज़ फोटो अपलोड करें" : "Recent Passport Size Photo is required"],
+      [formData.fullName.trim(), "Applicant Name is required"],
+      [formData.dob.trim(), "Date of Birth is required"],
+      [formData.address.trim(), "Residence Address is required"],
+      [formData.district.trim(), "City is required"],
+      [formData.state.trim(), "State is required"],
+      [formData.pincode.trim(), "Pin Code is required"],
+      [formData.orgName.trim(), "Name of the Organization is required"],
+      [formData.businessAddress.trim(), "Business Address is required"],
+      [formData.businessCity.trim(), "Business City is required"],
+      [formData.businessState.trim(), "Business State is required"],
+      [formData.businessPincode.trim(), "Business Pin Code is required"],
+      [formData.businessMobile.trim(), "Business Mobile No. is required"],
+    ];
+
+    const missing = requiredChecks.find(([val]) => !val);
+    if (missing) {
+      setSubmitError(missing[1]);
+      return;
+    }
+
     setIsSubmittingStep(true);
     try {
       const res = await fetch("/api/membership/complete", {
@@ -301,6 +315,7 @@ export default function MembershipPage() {
           bankName: formData.bankName,
           bankBranch: formData.bankBranch,
           paymentDate: formData.paymentDate,
+          photoPreview: formData.photoPreview,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -859,9 +874,17 @@ export default function MembershipPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                   <div className="md:col-span-5 flex flex-col items-center text-center space-y-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-5">
-                    <QrCode className="w-10 h-10 text-[#E86F1D]" />
+                    <div className="relative w-44 h-44 rounded-xl overflow-hidden border border-[#E5E7EB] bg-white p-2 shadow-xs">
+                      <Image
+                        src="/sksm/upi-qr.jpg"
+                        alt="SKSM Foundation UPI Payment Scanner"
+                        fill
+                        sizes="176px"
+                        className="object-contain p-1"
+                      />
+                    </div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[#2B201A]">
-                      SKSM Foundation Bank / UPI
+                      SKSM Foundation UPI / Bank
                     </p>
                     <div className="text-xs text-[#374151] space-y-1">
                       <p className="font-bold">IDFC FIRST BANK (OKHLA BRANCH)</p>
@@ -945,7 +968,7 @@ export default function MembershipPage() {
                 {/* Recent Passport Size Photo */}
                 <div>
                   <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
-                    {lang === "hi" ? "पासपोर्ट साइज़ फोटो (Recent Passport Size Photo)" : "Recent Passport Size Photo"}
+                    {lang === "hi" ? "पासपोर्ट साइज़ फोटो (Recent Passport Size Photo)" : "Recent Passport Size Photo"} <span className="text-red-500">*</span>
                   </label>
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="border border-dashed border-[#E86F1D] rounded-md px-3 py-2 bg-white inline-flex items-center gap-2.5">
@@ -960,11 +983,33 @@ export default function MembershipPage() {
                             if (file) {
                               const reader = new FileReader();
                               reader.onload = () => {
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  photoName: file.name,
-                                  photoPreview: typeof reader.result === "string" ? reader.result : "",
-                                }));
+                                const raw = typeof reader.result === "string" ? reader.result : "";
+                                if (!raw) return;
+                                // Resize passport photo to <= 360px JPEG so it stores cleanly in DB & PDF
+                                const img = new window.Image();
+                                img.onload = () => {
+                                  const maxDim = 360;
+                                  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                                  const canvas = document.createElement("canvas");
+                                  canvas.width = Math.round(img.width * scale);
+                                  canvas.height = Math.round(img.height * scale);
+                                  const ctx = canvas.getContext("2d");
+                                  ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                  const compact = canvas.toDataURL("image/jpeg", 0.85);
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    photoName: file.name,
+                                    photoPreview: compact,
+                                  }));
+                                };
+                                img.onerror = () => {
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    photoName: file.name,
+                                    photoPreview: raw,
+                                  }));
+                                };
+                                img.src = raw;
                               };
                               reader.readAsDataURL(file);
                             }
@@ -1005,9 +1050,12 @@ export default function MembershipPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Date of Birth</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Date of Birth <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="date"
+                      required
                       value={formData.dob}
                       onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
                       className="w-full h-11 px-3.5 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
@@ -1037,9 +1085,12 @@ export default function MembershipPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">City</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      City <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       placeholder="City"
                       value={formData.district}
                       onChange={(e) => setFormData({ ...formData, district: e.target.value })}
@@ -1047,9 +1098,12 @@ export default function MembershipPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">State</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      State <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       placeholder="State"
                       value={formData.state}
                       onChange={(e) => setFormData({ ...formData, state: e.target.value })}
@@ -1057,9 +1111,12 @@ export default function MembershipPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Pin Code</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Pin Code <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       inputMode="numeric"
                       maxLength={6}
                       placeholder="Pin Code"
@@ -1092,9 +1149,12 @@ export default function MembershipPage() {
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Name of the Organization</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Name of the Organization <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       maxLength={150}
                       placeholder="Organization Name"
                       value={formData.orgName}
@@ -1114,9 +1174,12 @@ export default function MembershipPage() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Business Address</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Business Address <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       maxLength={300}
                       placeholder="Business Address"
                       value={formData.businessAddress}
@@ -1127,32 +1190,38 @@ export default function MembershipPage() {
                   <div className="grid grid-cols-3 gap-2 sm:col-span-2">
                     <input
                       type="text"
-                      placeholder="Business City"
+                      required
+                      placeholder="Business City *"
                       value={formData.businessCity}
                       onChange={(e) => setFormData({ ...formData, businessCity: e.target.value })}
                       className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                     <input
                       type="text"
-                      placeholder="Business State"
+                      required
+                      placeholder="Business State *"
                       value={formData.businessState}
                       onChange={(e) => setFormData({ ...formData, businessState: e.target.value })}
                       className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                     <input
                       type="text"
+                      required
                       inputMode="numeric"
                       maxLength={6}
-                      placeholder="Pin Code"
+                      placeholder="Pin Code *"
                       value={formData.businessPincode}
                       onChange={(e) => setFormData({ ...formData, businessPincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
                       className="h-11 px-3 bg-white border border-[#D1D5DB] focus:border-[#E86F1D] rounded-lg text-sm text-[#1F1712] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">Business Mobile No.</label>
+                    <label className="block text-xs font-bold text-[#1F1712] mb-1.5">
+                      Business Mobile No. <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="tel"
+                      required
                       maxLength={15}
                       placeholder="Business Mobile"
                       value={formData.businessMobile}
@@ -1253,13 +1322,14 @@ export default function MembershipPage() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start pt-2">
                   {/* LEFT COLUMN: QR Code Stand & UPI Copy Badge */}
                   <div className="md:col-span-5 flex flex-col items-center text-center space-y-3.5">
-                    <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-[4/5] rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-sm bg-white">
+                    <div className="relative w-full max-w-[260px] sm:max-w-[280px] aspect-square rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-sm bg-white p-4 flex flex-col items-center justify-center">
                       <Image
-                        src="/sksm/9.jpg"
-                        alt="SKSM Foundation mission"
-                        fill sizes="100vw"
+                        src="/sksm/upi-qr.jpg"
+                        alt="SKSM Foundation UPI Payment Scanner"
+                        fill
+                        sizes="280px"
                         priority
-                        className="object-contain"
+                        className="object-contain p-4"
                       />
                     </div>
 

@@ -191,16 +191,23 @@ export default function GalleryPageClient({ initialItems }: { initialItems?: Gal
 
   const currentData = initialItems && initialItems.length > 0 ? initialItems : galleryData;
 
-  // Sort and filter items using curated categories
+  const meetingCount = useMemo(
+    () =>
+      currentData.filter(
+        (i) => /meeting/i.test(i.event || "") || /meeting-/i.test(i.src || "")
+      ).length,
+    [currentData]
+  );
+
+  // Sort and filter items
   const filteredItems = useMemo(() => {
     let list = [...currentData].sort((a, b) => a.displayOrder - b.displayOrder);
 
-    // Filter by curated category
-    if (selectedCategory !== "all") {
-      const activeCat = CURATED_CATEGORIES.find((c) => c.key === selectedCategory);
-      if (activeCat) {
-        list = list.filter(activeCat.match);
-      }
+    // Filter by SKSM Meeting section
+    if (selectedCategory === "sksm-meeting") {
+      list = list.filter(
+        (i) => /meeting/i.test(i.event || "") || /meeting-/i.test(i.src || "")
+      );
     }
 
     // Filter by media type
@@ -293,38 +300,41 @@ export default function GalleryPageClient({ initialItems }: { initialItems?: Gal
         </div>
 
         {/* ==================================================================== */}
-        {/* FILTER & SEARCH BAR (Matching avsharyana.com dropdown + search btn)  */}
+        {/* FILTER BAR: SKSM Meeting + All / Photos / Videos                      */}
         {/* ==================================================================== */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white/70 p-4 sm:p-5 rounded-2xl border border-[#E7D8C8] shadow-xs">
-          {/* Left: Category Dropdown & Search Button */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
-            <div className="relative flex-1 sm:w-72 min-w-[220px]">
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full h-11 px-3.5 py-2 rounded-lg border border-[#E7D8C8] bg-white text-xs sm:text-sm font-medium text-[#1E1612] focus:border-[#E86F1D] focus:outline-none shadow-2xs cursor-pointer"
-              >
-                <option value="all">
-                  {lang === "hi" ? "सभी श्रेणियां (All Categories)" : "Select Category / Title"}
-                </option>
-                {CURATED_CATEGORIES.map((cat) => (
-                  <option key={cat.key} value={cat.key}>
-                    {lang === "hi" ? cat.labelHi : cat.labelEn}
-                  </option>
-                ))}
-              </select>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white/70 p-4 sm:p-5 rounded-2xl border border-[#E7D8C8] shadow-xs">
+          {/* Left: Section Tabs (All Gallery vs SKSM Meeting) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setActiveMediaFilter("all");
+                setCurrentPage(1);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                selectedCategory === "all"
+                  ? "bg-[#E86F1D] text-white shadow-sm"
+                  : "bg-[#FBF2E7] text-[#5C4D43] hover:text-[#1E1612] border border-[#E7D8C8]/80"
+              }`}
+            >
+              {lang === "hi" ? "सभी झलकियाँ" : "All Gallery"} ({currentData.length})
+            </button>
 
             <button
               type="button"
-              onClick={() => setCurrentPage(1)}
-              className="h-11 px-6 rounded-lg bg-[#E86F1D] hover:bg-[#D25E12] text-white font-bold text-xs sm:text-sm tracking-wide shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              onClick={() => {
+                setSelectedCategory("sksm-meeting");
+                setActiveMediaFilter("all");
+                setCurrentPage(1);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                selectedCategory === "sksm-meeting"
+                  ? "bg-[#E86F1D] text-white shadow-sm"
+                  : "bg-[#FBF2E7] text-[#5C4D43] hover:text-[#1E1612] border border-[#E7D8C8]/80"
+              }`}
             >
-              <Search className="w-4 h-4" />
-              <span>{lang === "hi" ? "खोजें" : "Search"}</span>
+              {lang === "hi" ? "SKSM मीटिंग" : "SKSM Meeting"} ({meetingCount})
             </button>
           </div>
 

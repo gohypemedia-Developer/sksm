@@ -183,14 +183,14 @@ export default function Header() {
               </button>
             )}
 
-            {/* Orange Donate CTA Button */}
-            <button
-              onClick={() => openDonateModal("General Donation")}
+            {/* Orange Membership CTA Button */}
+            <Link
+              href="/membership"
               className="flex items-center gap-1 xl:gap-1.5 h-[36px] xl:h-[42px] 2xl:h-[46px] px-2.5 xl:px-4 2xl:px-5 bg-[#E86F1D] hover:bg-[#D25E12] text-white text-[10.5px] xl:text-xs font-bold uppercase tracking-wider rounded-xl xl:rounded-[14px] shadow-warm-sm hover:shadow-warm-md transition-all shrink-0 cursor-pointer"
             >
               <Heart className="w-3.5 h-3.5 xl:w-4 xl:h-4 fill-current text-white" />
-              <span>{lang === "hi" ? "दान करें" : "Donate"}</span>
-            </button>
+              <span>{lang === "hi" ? "सदस्य बनें" : "Join Membership"}</span>
+            </Link>
           </div>
 
         </div>
@@ -216,14 +216,14 @@ export default function Header() {
 
           {/* Mobile Controls: Orange Donate Button (ALWAYS VISIBLE per PM Audit) + Language + Cart + Account + Hamburger */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Always visible orange donate button on mobile/tablet */}
-            <button
-              onClick={() => openDonateModal("General Donation")}
+            {/* Always visible orange Membership button on mobile/tablet */}
+            <Link
+              href="/membership"
               className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-[#E86F1D] hover:bg-[#D25E12] text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-lg shadow-sm transition-all shrink-0 cursor-pointer"
             >
               <Heart className="w-3.5 h-3.5 fill-current" />
-              <span className="hidden xs:inline sm:inline">{lang === "hi" ? "दान" : "Donate"}</span>
-            </button>
+              <span className="hidden xs:inline sm:inline">{lang === "hi" ? "सदस्यता" : "Membership"}</span>
+            </Link>
 
             {/* Language Toggle */}
             <button
